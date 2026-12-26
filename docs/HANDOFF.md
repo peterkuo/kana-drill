@@ -51,3 +51,11 @@
 
 - 已於 `webapp-kit` 執行 `node tools/catalog.mjs --add kana-drill "五十音速記練字"` 與 `--refresh` 登記 Local 清單。
 - 收尾完成後立即釋放 `kana-drill` 專案鎖。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T14:38:03.426Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/kana-drill（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/kana-drill/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs kana-drill --sync --queue` 投遞至 `webApps` 待合批收錄。
