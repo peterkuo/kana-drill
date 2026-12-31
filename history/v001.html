@@ -1,0 +1,3318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f3ec">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kana Drill">
+  <meta name="description" content="Kana Drill — fast, offline Hiragana and Katakana chart, stroke-order tracing, Japanese pronunciation, and listening quiz. No energy limits, no sign-up.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kana Drill">
+  <meta property="og:description" content="Kana Drill — fast, offline Hiragana and Katakana chart, stroke-order tracing, Japanese pronunciation, and listening quiz.">
+  <title>Kana Drill</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f3ec;
+  --surface: #fffdf8;
+  --surface-alt: #efeae0;
+  --ink: #252b27;
+  --soft: #5c665f;
+  --accent: #2c4a6e;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6ecf3;
+  --vermilion: #a84232;
+  --vermilion-soft: #f6e7e4;
+  --ok: #2e6b4e;
+  --ok-soft: #e3f0e8;
+  --line: #ddd6c9;
+  --grid-border: #cfc7b8;
+  --grid-line: #dfd9cd;
+  --grid-diag: #eae5da;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.45 "Hiragino Sans", "Yu Gothic", "Meiryo", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(20px, 3.2svh, 48px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+}
+
+.shell {
+  width: min(100%, 62rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.brand strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.brand .meta {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  color: var(--soft);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+button:hover, select:hover { background: var(--surface-alt); }
+button:active { filter: brightness(0.94); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.icon-btn {
+  width: var(--tap-min);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+#language {
+  min-width: max(6.8rem, 108px);
+  max-width: 11rem;
+  font-size: 0.92rem;
+  padding: 6px 8px;
+}
+
+.ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.ico-lg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Mode tabs */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.mode-tabs button {
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 8px 6px;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mode-tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+/* Shared pills / segmented controls */
+.group-pills, .seg-group, .script-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pill, .seg-btn {
+  min-height: 44px;
+  padding: 6px 11px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--soft);
+  white-space: nowrap;
+}
+.seg-btn { border-radius: 10px; }
+.pill.active, .seg-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.mono-num { font-variant-numeric: tabular-nums; }
+
+/* Trace Layout */
+.trace-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+.trace-stage, .trace-picker, .quiz-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  min-width: 0;
+}
+.trace-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kana-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kana-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.hero-glyph {
+  font-size: 2.75rem;
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  min-width: 2.8rem;
+  text-align: center;
+}
+.hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.hero-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pair-glyph {
+  font-size: 1.35rem;
+  color: var(--soft);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+}
+.romaji-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stroke-badge {
+  color: var(--vermilion);
+  background: var(--vermilion-soft);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.example-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 0.88rem;
+  border-radius: 999px;
+  background: var(--bg);
+}
+.example-gloss {
+  color: var(--soft);
+  font-size: 0.86rem;
+}
+
+/* Writing Pad */
+.canvas-wrap {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  background: #fdfbf5;
+  border-radius: 14px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.guide-svg, #drawCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.guide-svg { pointer-events: none; }
+#drawCanvas {
+  touch-action: none;
+  cursor: crosshair;
+}
+.watermark-glyph {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", serif;
+  font-size: 82px;
+  fill: #e8e2d5;
+  font-weight: 400;
+}
+.trace-status {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  pointer-events: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ok);
+  background: #ffffffdd;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #c7dfcf;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.trace-status.show { opacity: 1; }
+
+.canvas-controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.tool-btn.primary-soft {
+  background: var(--accent-soft);
+  border-color: #c5d4e5;
+  color: var(--accent);
+}
+.tool-btn[aria-pressed="true"] {
+  background: var(--vermilion-soft);
+  border-color: #e4c1ba;
+  color: var(--vermilion);
+}
+
+.nav-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+}
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 8px 12px;
+}
+.primary-nav {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.primary-nav:hover { background: #223b58; }
+.done-btn[aria-pressed="true"] {
+  background: var(--ok-soft);
+  border-color: #b7d7c5;
+  color: var(--ok);
+}
+
+/* Trace Picker Sidebar */
+.trace-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.row-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.row-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  font-size: 1.05rem;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  border-radius: 10px;
+}
+.row-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.kana-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 8px;
+}
+.kana-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.kana-chip .g {
+  font-size: 1.45rem;
+  line-height: 1.1;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+}
+.kana-chip .rm {
+  font-size: 0.72rem;
+  color: var(--soft);
+  margin-top: 2px;
+}
+.kana-chip.active {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.kana-chip.done::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.mini-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: var(--soft);
+}
+.mini-progress strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.mini-progress .progress-bar { flex-basis: 100%; }
+.audio-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--vermilion);
+  background: var(--vermilion-soft);
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+/* Chart View */
+.chart-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stats-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.stat-pill strong { color: var(--ink); margin-inline-start: 4px; }
+.chart-hint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.88rem;
+}
+.chart-grid {
+  display: grid;
+  gap: 8px;
+}
+.chart-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.chart-row.combo-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.chart-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  padding: 8px 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 2px;
+}
+.chart-cell.empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+.chart-cell .pair {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+}
+.chart-cell .h-char { font-size: 1.45rem; font-weight: 500; color: var(--ink); }
+.chart-cell .k-char { font-size: 1.12rem; color: var(--soft); }
+.chart-cell .r-lbl { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+.chart-cell.done { border-color: #b7d7c5; background: #fafdfb; }
+.chart-cell.done::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+/* Quiz View */
+.quiz-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 36rem;
+  width: 100%;
+  margin-inline: auto;
+}
+.quiz-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quiz-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--soft);
+  font-weight: 600;
+}
+.quiz-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  gap: 10px;
+  padding: 10px;
+}
+.quiz-glyph {
+  font-size: clamp(3.6rem, 16vw, 5.2rem);
+  line-height: 1.1;
+  font-weight: 500;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+}
+.quiz-audio-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.play-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 1rem;
+}
+.play-big:hover { background: #223b58; }
+.quiz-hint-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.text-link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--soft);
+  text-decoration: underline;
+  font-size: 0.85rem;
+  min-height: 44px;
+  padding: 4px 8px;
+}
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.quiz-opt {
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  gap: 2px;
+}
+.quiz-opt.romaji-mode {
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-family: inherit;
+}
+.quiz-opt .sub {
+  font-size: 0.78rem;
+  color: var(--soft);
+  font-family: inherit;
+}
+.quiz-opt.correct {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.quiz-opt.wrong {
+  background: var(--vermilion-soft);
+  border-color: var(--vermilion);
+  color: var(--vermilion);
+}
+.quiz-feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.quiz-feedback > span {
+  margin-inline-end: auto;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.quiz-feedback.ok > span { color: var(--ok); }
+.quiz-feedback.bad > span { color: var(--vermilion); }
+
+.quiz-summary {
+  align-items: center;
+  text-align: center;
+}
+.quiz-summary h2 { margin: 0; font-size: 1.25rem; }
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.summary-stats > div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.summary-stats strong { font-size: 1.3rem; color: var(--accent); }
+.summary-stats span { font-size: 0.8rem; color: var(--soft); }
+.sum-missed { width: 100%; text-align: start; }
+.sum-missed p { margin: 0 0 6px; font-size: 0.88rem; color: var(--soft); }
+.missed-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.missed-chip {
+  background: var(--vermilion-soft);
+  color: var(--vermilion);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #1e242159; }
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.2rem; }
+.help-section {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+dialog h3 { margin: 0.9rem 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin: 0.25rem 0 0.6rem; font-size: 0.92rem; color: var(--soft); }
+.backup-actions, .danger-zone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.backup-actions .tool-btn, .danger-zone .tool-btn {
+  flex-direction: row;
+  padding: 6px 14px;
+  font-size: 0.88rem;
+}
+.danger-btn { color: var(--vermilion); border-color: #e4c1ba; }
+.danger-solid { background: var(--vermilion); border-color: var(--vermilion); color: #fff; }
+#offline {
+  display: block;
+  margin-top: 0.8rem;
+  text-align: center;
+  text-decoration: none;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 10px; min-height: 44px; font-weight: 600; cursor: pointer; color: var(--accent); }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 10px; font-size: 0.9rem; }
+.current-version { font-weight: 600; font-size: 0.92rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; color: var(--ink); background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; border: 1px solid var(--line); }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; }
+#allVersions { width: 100%; margin-top: 6px; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.2rem;
+  padding-top: 0.9rem;
+  font-size: 0.88rem;
+}
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+
+/* Toast */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #00000033;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+
+/* Responsive */
+@media (max-width: 820px) {
+  .trace-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .canvas-wrap {
+    width: min(100%, 300px);
+  }
+}
+@media (max-width: 520px) {
+  .topbar {
+    flex-wrap: nowrap;
+  }
+  .brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  .topbar-actions {
+    flex-shrink: 0;
+  }
+  #language {
+    min-width: 6.2rem;
+    max-width: 8.6rem;
+  }
+}
+@media (max-width: 440px) {
+  .shell { gap: 10px; }
+  .trace-stage, .trace-picker, .quiz-card { padding: 12px; }
+  .canvas-controls { gap: 4px; }
+  .tool-btn { font-size: 0.7rem; padding: 5px 2px; min-height: 48px; }
+  .chart-cell { min-height: 68px; padding: 6px 2px; }
+  .chart-cell .h-char { font-size: 1.25rem; }
+  .chart-cell .k-char { font-size: 0.98rem; }
+  .chart-cell .pair { gap: 3px; }
+  .quiz-opt { min-height: 68px; font-size: 1.7rem; }
+  .hero-glyph { font-size: 2.3rem; min-width: 2.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appName">Kana Drill</strong>
+        <span class="meta" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Modes">
+      <button id="tabTrace" type="button" role="tab" aria-selected="true" aria-controls="viewTrace" data-text="tabTrace">Trace</button>
+      <button id="tabChart" type="button" role="tab" aria-selected="false" aria-controls="viewChart" data-text="tabChart">Chart</button>
+      <button id="tabQuiz" type="button" role="tab" aria-selected="false" aria-controls="viewQuiz" data-text="tabQuiz">Quiz</button>
+    </nav>
+
+    <!-- TRACE VIEW (default instant-action view) -->
+    <section id="viewTrace" class="view trace-layout" role="tabpanel" aria-labelledby="tabTrace">
+      <div class="trace-stage">
+        <div class="kana-card-head">
+          <div class="kana-identity" dir="ltr">
+            <span id="traceMainGlyph" class="hero-glyph">あ</span>
+            <div class="hero-info">
+              <div class="hero-pair-row">
+                <span id="tracePairGlyph" class="pair-glyph">ア</span>
+                <span id="traceRomaji" class="romaji-badge">a</span>
+                <span id="traceStrokeCount" class="stroke-badge">1 / 3</span>
+              </div>
+              <div class="example-row">
+                <button id="btnSpeakExample" type="button" class="chip-btn" aria-label="Listen to example word">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg>
+                  <span id="traceExample" dir="ltr">あさ · asa</span>
+                </button>
+                <span id="traceExampleGloss" class="example-gloss">morning</span>
+              </div>
+            </div>
+          </div>
+          <div class="script-switch" role="group" aria-label="Script">
+            <button id="scriptH" type="button" class="seg-btn active" aria-pressed="true" data-text="hiragana">Hiragana</button>
+            <button id="scriptK" type="button" class="seg-btn" aria-pressed="false" data-text="katakana">Katakana</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" dir="ltr">
+          <svg id="guideSvg" class="guide-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="2" y="2" width="96" height="96" rx="6" fill="none" stroke="var(--grid-border)" stroke-width="0.6"/>
+            <line x1="50" y1="2" x2="50" y2="98" stroke="var(--grid-line)" stroke-width="0.5" stroke-dasharray="2.4 2.4"/>
+            <line x1="2" y1="50" x2="98" y2="50" stroke="var(--grid-line)" stroke-width="0.5" stroke-dasharray="2.4 2.4"/>
+            <line x1="2" y1="2" x2="98" y2="98" stroke="var(--grid-diag)" stroke-width="0.4" stroke-dasharray="1.8 3.2"/>
+            <line x1="98" y1="2" x2="2" y2="98" stroke="var(--grid-diag)" stroke-width="0.4" stroke-dasharray="1.8 3.2"/>
+            <text id="guideWatermark" x="50" y="51" text-anchor="middle" dominant-baseline="central" class="watermark-glyph">あ</text>
+            <g id="guidePaths" transform="translate(50 51) scale(0.84) translate(-50 -50)"></g>
+            <g id="animLayer" transform="translate(50 51) scale(0.84) translate(-50 -50)"></g>
+          </svg>
+          <canvas id="drawCanvas" width="600" height="600" aria-label="Kana tracing pad"></canvas>
+          <div id="traceStatus" class="trace-status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="canvas-controls">
+          <button id="btnSpeak" type="button" class="tool-btn primary-soft">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg>
+            <span data-text="speak">Listen</span>
+          </button>
+          <button id="btnAnimate" type="button" class="tool-btn">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+            <span data-text="animate">Strokes</span>
+          </button>
+          <button id="btnGuide" type="button" class="tool-btn" aria-pressed="true">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+            <span data-text="guide">Guide</span>
+          </button>
+          <button id="btnUndo" type="button" class="tool-btn">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+            <span data-text="undo">Undo</span>
+          </button>
+          <button id="btnClear" type="button" class="tool-btn">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+            <span data-text="clear">Clear</span>
+          </button>
+        </div>
+
+        <div class="nav-strip">
+          <button id="btnPrevKana" type="button" class="nav-btn">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span data-text="prev">Prev</span>
+          </button>
+          <button id="btnMarkDone" type="button" class="nav-btn done-btn" aria-pressed="false">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span id="markDoneLabel" data-text="markPracticed">Mark done</span>
+          </button>
+          <button id="btnNextKana" type="button" class="nav-btn primary-nav">
+            <span data-text="next">Next</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <aside class="trace-picker">
+        <div class="group-pills" role="group" aria-label="Kana group">
+          <button id="grpBasic" type="button" class="pill active" aria-pressed="true" data-text="groupBasic">Basic 46</button>
+          <button id="grpVoiced" type="button" class="pill" aria-pressed="false" data-text="groupVoiced">Voiced 25</button>
+          <button id="grpCombo" type="button" class="pill" aria-pressed="false" data-text="groupCombo">Combo 33</button>
+        </div>
+        <div id="rowPicker" class="row-picker" dir="ltr"></div>
+        <div id="rowKanaPicker" class="kana-strip" dir="ltr"></div>
+        <div class="audio-note-row">
+          <span id="audioNotice" class="audio-note" hidden></span>
+        </div>
+        <div class="mini-progress">
+          <span id="traceProgressLabel" data-text="practiced">Practiced</span>
+          <strong id="traceProgressVal" dir="ltr">0 / 104</strong>
+          <div class="progress-bar" aria-hidden="true"><div id="traceProgressBar" class="progress-fill"></div></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- CHART VIEW -->
+    <section id="viewChart" class="view chart-view" role="tabpanel" aria-labelledby="tabChart" hidden>
+      <div class="chart-toolbar">
+        <div class="group-pills" role="group" aria-label="Chart group">
+          <button id="chartGrpBasic" type="button" class="pill active" aria-pressed="true" data-text="groupBasic">Basic 46</button>
+          <button id="chartGrpVoiced" type="button" class="pill" aria-pressed="false" data-text="groupVoiced">Voiced 25</button>
+          <button id="chartGrpCombo" type="button" class="pill" aria-pressed="false" data-text="groupCombo">Combo 33</button>
+        </div>
+        <div class="stats-inline" dir="ltr">
+          <span class="stat-pill"><span data-text="practiced">Practiced</span> <strong id="chartPracticed">0/104</strong></span>
+          <span class="stat-pill"><span data-text="accuracy">Accuracy</span> <strong id="chartAccuracy">—</strong></span>
+          <span class="stat-pill"><span data-text="streak">Streak</span> <strong id="chartBestStreak">0</strong></span>
+        </div>
+      </div>
+      <p class="chart-hint" data-text="chartHint">Tap any kana to hear it. Double-tap or tap Trace to practice writing.</p>
+      <div id="chartGrid" class="chart-grid" dir="ltr"></div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="viewQuiz" class="view quiz-view" role="tabpanel" aria-labelledby="tabQuiz" hidden>
+      <div class="quiz-controls">
+        <div class="seg-row">
+          <div class="seg-group" role="group" aria-label="Quiz type">
+            <button id="qTypeListen" type="button" class="seg-btn active" aria-pressed="true" data-text="quizListen">Listen → Kana</button>
+            <button id="qTypeRead" type="button" class="seg-btn" aria-pressed="false" data-text="quizRead">Kana → Romaji</button>
+          </div>
+          <div class="seg-group" role="group" aria-label="Quiz script">
+            <button id="qScriptH" type="button" class="seg-btn active" aria-pressed="true" data-text="hiragana">Hiragana</button>
+            <button id="qScriptK" type="button" class="seg-btn" aria-pressed="false" data-text="katakana">Katakana</button>
+            <button id="qScriptM" type="button" class="seg-btn" aria-pressed="false" data-text="mixed">Mix</button>
+          </div>
+        </div>
+        <div class="group-pills" role="group" aria-label="Quiz scope">
+          <button id="qScopeBasic" type="button" class="pill active" aria-pressed="true" data-text="groupBasic">Basic 46</button>
+          <button id="qScopeVoiced" type="button" class="pill" aria-pressed="false" data-text="groupVoiced">Voiced 25</button>
+          <button id="qScopeCombo" type="button" class="pill" aria-pressed="false" data-text="groupCombo">Combo 33</button>
+          <button id="qScopeAll" type="button" class="pill" aria-pressed="false" data-text="groupAll">All 104</button>
+        </div>
+      </div>
+
+      <div id="quizCard" class="quiz-card">
+        <div class="quiz-meta" dir="ltr">
+          <span id="quizCounter" class="mono-num">1 / 10</span>
+          <span id="quizStreakBadge" class="mono-num">0 ★</span>
+          <span id="quizAccBadge" class="mono-num">—</span>
+        </div>
+        <div class="progress-bar" aria-hidden="true"><div id="quizProgressBar" class="progress-fill"></div></div>
+
+        <div id="quizPromptBox" class="quiz-prompt">
+          <div id="quizGlyphPrompt" class="quiz-glyph" dir="ltr" hidden>あ</div>
+          <div id="quizAudioPrompt" class="quiz-audio-wrap">
+            <button id="btnQuizPlay" type="button" class="play-big">
+              <svg class="ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg>
+              <span data-text="playSound">Play sound</span>
+            </button>
+            <button id="btnQuizSlow" type="button" class="chip-btn" data-text="slow">0.7×</button>
+          </div>
+          <div id="quizHintRow" class="quiz-hint-row">
+            <button id="btnQuizHint" type="button" class="text-link-btn" data-text="showHint">Show romaji hint</button>
+            <span id="quizHintText" class="romaji-badge" dir="ltr" hidden></span>
+          </div>
+          <p id="quizFallbackNote" class="audio-note" hidden></p>
+        </div>
+
+        <div id="quizOptions" class="quiz-options" dir="ltr"></div>
+
+        <div id="quizFeedback" class="quiz-feedback" hidden>
+          <span id="quizFeedbackText"></span>
+          <button id="btnQuizTrace" type="button" class="chip-btn" data-text="traceThis">Trace</button>
+          <button id="btnQuizNext" type="button" class="nav-btn primary-nav" data-text="next">Next</button>
+        </div>
+      </div>
+
+      <div id="quizSummary" class="quiz-card quiz-summary" hidden>
+        <h2 data-text="roundDone">Round complete</h2>
+        <div class="summary-stats" dir="ltr">
+          <div><strong id="sumScore" class="mono-num">10 / 10</strong><span data-text="score">Score</span></div>
+          <div><strong id="sumAcc" class="mono-num">100%</strong><span data-text="accuracy">Accuracy</span></div>
+          <div><strong id="sumStreak" class="mono-num">10</strong><span data-text="bestStreak">Best streak</span></div>
+        </div>
+        <div id="sumMissedWrap" class="sum-missed" hidden>
+          <p data-text="missedItems">To review:</p>
+          <div id="sumMissedList" class="missed-chips" dir="ltr"></div>
+        </div>
+        <div class="summary-actions">
+          <button id="btnQuizRetryMissed" type="button" class="nav-btn" data-text="retryMissed" hidden>Review missed</button>
+          <button id="btnQuizNewRound" type="button" class="nav-btn primary-nav" data-text="newRound">New round</button>
+          <button id="btnShareResult" type="button" class="nav-btn" data-text="shareResult">Share</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="backupTitle">Local progress &amp; JSON backup</h3>
+      <p data-text="backupHint">All practice logs and quiz stats stay only on this device. Export a JSON file anytime to back up or move across devices.</p>
+      <div class="backup-actions">
+        <button id="btnExportJson" type="button" class="tool-btn" data-text="exportJson">Export JSON</button>
+        <button id="btnImportJson" type="button" class="tool-btn" data-text="importJson">Import JSON</button>
+        <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div class="danger-zone">
+        <button id="btnResetProgress" type="button" class="tool-btn danger-btn" data-text="resetProgress">Reset progress</button>
+        <button id="btnResetConfirm" type="button" class="tool-btn danger-solid" data-text="confirmReset" hidden>Confirm reset</button>
+        <button id="btnResetCancel" type="button" class="tool-btn" data-text="cancel" hidden>Cancel</button>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="shortcutsTitle">Tips &amp; shortcuts</h3>
+      <p data-text="shortcutsHint">Trace mode supports touch, pen, and mouse. Quiz mode supports keys 1–4 to answer, R to replay audio, and Enter for the next question.</p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kana-drill&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Gojūon, Dakuten/Handakuten, and Yōon dataset (104 entries).
+// Fields: id, group ('basic'|'voiced'|'combo'), row, col, h (hiragana), k (katakana),
+//         r (Hepburn romaji), base (for voiced/combo stroke composition), mark ('d'|'h'),
+//         ex (Japanese example word), exR (romaji), exEn (English gloss), exZh (zh-TW gloss).
+const KANA_DATA = [
+  // === BASIC 46 (Seion) ===
+  { id:'a',   group:'basic', row:'a', col:0, h:'あ', k:'ア', r:'a',   ex:'あさ',     exR:'asa',     exEn:'morning',   exZh:'早上' },
+  { id:'i',   group:'basic', row:'a', col:1, h:'い', k:'イ', r:'i',   ex:'いぬ',     exR:'inu',     exEn:'dog',       exZh:'狗' },
+  { id:'u',   group:'basic', row:'a', col:2, h:'う', k:'ウ', r:'u',   ex:'うみ',     exR:'umi',     exEn:'sea',       exZh:'海' },
+  { id:'e',   group:'basic', row:'a', col:3, h:'え', k:'エ', r:'e',   ex:'えき',     exR:'eki',     exEn:'station',   exZh:'車站' },
+  { id:'o',   group:'basic', row:'a', col:4, h:'お', k:'オ', r:'o',   ex:'おちゃ',   exR:'ocha',    exEn:'tea',       exZh:'茶' },
+
+  { id:'ka',  group:'basic', row:'k', col:0, h:'か', k:'カ', r:'ka',  ex:'かさ',     exR:'kasa',    exEn:'umbrella',  exZh:'雨傘' },
+  { id:'ki',  group:'basic', row:'k', col:1, h:'き', k:'キ', r:'ki',  ex:'きく',     exR:'kiku',    exEn:'listen',    exZh:'聽' },
+  { id:'ku',  group:'basic', row:'k', col:2, h:'く', k:'ク', r:'ku',  ex:'くも',     exR:'kumo',    exEn:'cloud',     exZh:'雲' },
+  { id:'ke',  group:'basic', row:'k', col:3, h:'け', k:'ケ', r:'ke',  ex:'いけ',     exR:'ike',     exEn:'pond',      exZh:'池塘' },
+  { id:'ko',  group:'basic', row:'k', col:4, h:'こ', k:'コ', r:'ko',  ex:'こえ',     exR:'koe',     exEn:'voice',     exZh:'聲音' },
+
+  { id:'sa',  group:'basic', row:'s', col:0, h:'さ', k:'サ', r:'sa',  ex:'さくら',   exR:'sakura',  exEn:'cherry',    exZh:'櫻花' },
+  { id:'shi', group:'basic', row:'s', col:1, h:'し', k:'シ', r:'shi', ex:'しお',     exR:'shio',    exEn:'salt',      exZh:'鹽' },
+  { id:'su',  group:'basic', row:'s', col:2, h:'す', k:'ス', r:'su',  ex:'すし',     exR:'sushi',   exEn:'sushi',     exZh:'壽司' },
+  { id:'se',  group:'basic', row:'s', col:3, h:'せ', k:'セ', r:'se',  ex:'せかい',   exR:'sekai',   exEn:'world',     exZh:'世界' },
+  { id:'so',  group:'basic', row:'s', col:4, h:'そ', k:'ソ', r:'so',  ex:'そら',     exR:'sora',    exEn:'sky',       exZh:'天空' },
+
+  { id:'ta',  group:'basic', row:'t', col:0, h:'た', k:'タ', r:'ta',  ex:'たべる',   exR:'taberu',  exEn:'eat',       exZh:'吃' },
+  { id:'chi', group:'basic', row:'t', col:1, h:'ち', k:'チ', r:'chi', ex:'ちず',     exR:'chizu',   exEn:'map',       exZh:'地圖' },
+  { id:'tsu', group:'basic', row:'t', col:2, h:'つ', k:'ツ', r:'tsu', ex:'つき',     exR:'tsuki',   exEn:'moon',      exZh:'月亮' },
+  { id:'te',  group:'basic', row:'t', col:3, h:'て', k:'テ', r:'te',  ex:'てがみ',   exR:'tegami',  exEn:'letter',    exZh:'信' },
+  { id:'to',  group:'basic', row:'t', col:4, h:'と', k:'ト', r:'to',  ex:'とり',     exR:'tori',    exEn:'bird',      exZh:'鳥' },
+
+  { id:'na',  group:'basic', row:'n', col:0, h:'な', k:'ナ', r:'na',  ex:'なつ',     exR:'natsu',   exEn:'summer',    exZh:'夏天' },
+  { id:'ni',  group:'basic', row:'n', col:1, h:'に', k:'ニ', r:'ni',  ex:'にわ',     exR:'niwa',    exEn:'garden',    exZh:'庭院' },
+  { id:'nu',  group:'basic', row:'n', col:2, h:'ぬ', k:'ヌ', r:'nu',  ex:'ぬの',     exR:'nuno',    exEn:'cloth',     exZh:'布' },
+  { id:'ne',  group:'basic', row:'n', col:3, h:'ね', k:'ネ', r:'ne',  ex:'ねこ',     exR:'neko',    exEn:'cat',       exZh:'貓' },
+  { id:'no',  group:'basic', row:'n', col:4, h:'の', k:'ノ', r:'no',  ex:'のり',     exR:'nori',    exEn:'seaweed',   exZh:'海苔' },
+
+  { id:'ha',  group:'basic', row:'h', col:0, h:'は', k:'ハ', r:'ha',  ex:'はな',     exR:'hana',    exEn:'flower',    exZh:'花' },
+  { id:'hi',  group:'basic', row:'h', col:1, h:'ひ', k:'ヒ', r:'hi',  ex:'ひと',     exR:'hito',    exEn:'person',    exZh:'人' },
+  { id:'fu',  group:'basic', row:'h', col:2, h:'ふ', k:'フ', r:'fu',  ex:'ふね',     exR:'fune',    exEn:'boat',      exZh:'船' },
+  { id:'he',  group:'basic', row:'h', col:3, h:'へ', k:'ヘ', r:'he',  ex:'へや',     exR:'heya',    exEn:'room',      exZh:'房間' },
+  { id:'ho',  group:'basic', row:'h', col:4, h:'ほ', k:'ホ', r:'ho',  ex:'ほし',     exR:'hoshi',   exEn:'star',      exZh:'星星' },
+
+  { id:'ma',  group:'basic', row:'m', col:0, h:'ま', k:'マ', r:'ma',  ex:'まち',     exR:'machi',   exEn:'town',      exZh:'城鎮' },
+  { id:'mi',  group:'basic', row:'m', col:1, h:'み', k:'ミ', r:'mi',  ex:'みず',     exR:'mizu',    exEn:'water',     exZh:'水' },
+  { id:'mu',  group:'basic', row:'m', col:2, h:'む', k:'ム', r:'mu',  ex:'むし',     exR:'mushi',   exEn:'insect',    exZh:'昆蟲' },
+  { id:'me',  group:'basic', row:'m', col:3, h:'め', k:'メ', r:'me',  ex:'めがね',   exR:'megane',  exEn:'glasses',   exZh:'眼鏡' },
+  { id:'mo',  group:'basic', row:'m', col:4, h:'も', k:'モ', r:'mo',  ex:'もり',     exR:'mori',    exEn:'forest',    exZh:'森林' },
+
+  { id:'ya',  group:'basic', row:'y', col:0, h:'や', k:'ヤ', r:'ya',  ex:'やま',     exR:'yama',    exEn:'mountain',  exZh:'山' },
+  { id:'yu',  group:'basic', row:'y', col:2, h:'ゆ', k:'ユ', r:'yu',  ex:'ゆき',     exR:'yuki',    exEn:'snow',      exZh:'雪' },
+  { id:'yo',  group:'basic', row:'y', col:4, h:'よ', k:'ヨ', r:'yo',  ex:'よる',     exR:'yoru',    exEn:'night',     exZh:'夜晚' },
+
+  { id:'ra',  group:'basic', row:'r', col:0, h:'ら', k:'ラ', r:'ra',  ex:'らいおん', exR:'raion',   exEn:'lion',      exZh:'獅子' },
+  { id:'ri',  group:'basic', row:'r', col:1, h:'り', k:'リ', r:'ri',  ex:'りんご',   exR:'ringo',   exEn:'apple',     exZh:'蘋果' },
+  { id:'ru',  group:'basic', row:'r', col:2, h:'る', k:'ル', r:'ru',  ex:'るす',     exR:'rusu',    exEn:'away',      exZh:'不在家' },
+  { id:'re',  group:'basic', row:'r', col:3, h:'れ', k:'レ', r:'re',  ex:'れもん',   exR:'remon',   exEn:'lemon',     exZh:'檸檬' },
+  { id:'ro',  group:'basic', row:'r', col:4, h:'ろ', k:'ロ', r:'ro',  ex:'ろく',     exR:'roku',    exEn:'six',       exZh:'六' },
+
+  { id:'wa',  group:'basic', row:'w', col:0, h:'わ', k:'ワ', r:'wa',  ex:'わに',     exR:'wani',    exEn:'crocodile', exZh:'鱷魚' },
+  { id:'wo',  group:'basic', row:'w', col:4, h:'を', k:'ヲ', r:'wo',  ex:'ほんを',   exR:'hon wo',  exEn:'book (obj)',exZh:'書（受格）' },
+  { id:'n',   group:'basic', row:'nn',col:0, h:'ん', k:'ン', r:'n',   ex:'ほん',     exR:'hon',     exEn:'book',      exZh:'書' },
+
+  // === VOICED & SEMI-VOICED 25 (Dakuon & Handakuon) ===
+  { id:'ga',  group:'voiced', row:'g', col:0, h:'が', k:'ガ', r:'ga',  base:'ka',  mark:'d', ex:'がっこう', exR:'gakkou', exEn:'school', exZh:'學校' },
+  { id:'gi',  group:'voiced', row:'g', col:1, h:'ぎ', k:'ギ', r:'gi',  base:'ki',  mark:'d', ex:'ぎんこう', exR:'ginkou', exEn:'bank',   exZh:'銀行' },
+  { id:'gu',  group:'voiced', row:'g', col:2, h:'ぐ', k:'グ', r:'gu',  base:'ku',  mark:'d', ex:'ぐみ',     exR:'gumi',   exEn:'gummy',  exZh:'軟糖' },
+  { id:'ge',  group:'voiced', row:'g', col:3, h:'げ', k:'ゲ', r:'ge',  base:'ke',  mark:'d', ex:'げんき',   exR:'genki',  exEn:'healthy',exZh:'元氣' },
+  { id:'go',  group:'voiced', row:'g', col:4, h:'ご', k:'ゴ', r:'go',  base:'ko',  mark:'d', ex:'ごはん',   exR:'gohan',  exEn:'rice',   exZh:'飯' },
+
+  { id:'za',  group:'voiced', row:'z', col:0, h:'ざ', k:'ザ', r:'za',  base:'sa',  mark:'d', ex:'ざっし',   exR:'zasshi', exEn:'magazine',exZh:'雜誌' },
+  { id:'ji',  group:'voiced', row:'z', col:1, h:'じ', k:'ジ', r:'ji',  base:'shi', mark:'d', ex:'じかん',   exR:'jikan',  exEn:'time',    exZh:'時間' },
+  { id:'zu',  group:'voiced', row:'z', col:2, h:'ず', k:'ズ', r:'zu',  base:'su',  mark:'d', ex:'ずぼん',   exR:'zubon',  exEn:'pants',   exZh:'褲子' },
+  { id:'ze',  group:'voiced', row:'z', col:3, h:'ぜ', k:'ゼ', r:'ze',  base:'se',  mark:'d', ex:'かぜ',     exR:'kaze',   exEn:'wind',    exZh:'風' },
+  { id:'zo',  group:'voiced', row:'z', col:4, h:'ぞ', k:'ゾ', r:'zo',  base:'so',  mark:'d', ex:'ぞう',     exR:'zou',    exEn:'elephant',exZh:'大象' },
+
+  { id:'da',  group:'voiced', row:'d', col:0, h:'だ', k:'ダ', r:'da',  base:'ta',  mark:'d', ex:'だいがく', exR:'daigaku',exEn:'college', exZh:'大學' },
+  { id:'di',  group:'voiced', row:'d', col:1, h:'ぢ', k:'ヂ', r:'ji (di)', base:'chi', mark:'d', ex:'はなぢ', exR:'hanaji', exEn:'nosebleed', exZh:'鼻血' },
+  { id:'du',  group:'voiced', row:'d', col:2, h:'づ', k:'ヅ', r:'zu (du)', base:'tsu', mark:'d', ex:'つづく', exR:'tsuzuku',exEn:'continue', exZh:'繼續' },
+  { id:'de',  group:'voiced', row:'d', col:3, h:'で', k:'デ', r:'de',  base:'te',  mark:'d', ex:'でんわ',   exR:'denwa',  exEn:'phone',   exZh:'電話' },
+  { id:'do',  group:'voiced', row:'d', col:4, h:'ど', k:'ド', r:'do',  base:'to',  mark:'d', ex:'ドア',     exR:'doa',    exEn:'door',    exZh:'門' },
+
+  { id:'ba',  group:'voiced', row:'b', col:0, h:'ば', k:'バ', r:'ba',  base:'ha',  mark:'d', ex:'ばなな',   exR:'banana', exEn:'banana',  exZh:'香蕉' },
+  { id:'bi',  group:'voiced', row:'b', col:1, h:'び', k:'ビ', r:'bi',  base:'hi',  mark:'d', ex:'えび',     exR:'ebi',    exEn:'shrimp',  exZh:'蝦' },
+  { id:'bu',  group:'voiced', row:'b', col:2, h:'ぶ', k:'ブ', r:'bu',  base:'fu',  mark:'d', ex:'ぶどう',   exR:'budou',  exEn:'grape',   exZh:'葡萄' },
+  { id:'be',  group:'voiced', row:'b', col:3, h:'べ', k:'ベ', r:'be',  base:'he',  mark:'d', ex:'べんきょう',exR:'benkyou',exEn:'study',  exZh:'學習' },
+  { id:'bo',  group:'voiced', row:'b', col:4, h:'ぼ', k:'ボ', r:'bo',  base:'ho',  mark:'d', ex:'ぼうし',   exR:'boushi', exEn:'hat',     exZh:'帽子' },
+
+  { id:'pa',  group:'voiced', row:'p', col:0, h:'ぱ', k:'パ', r:'pa',  base:'ha',  mark:'h', ex:'ぱん',     exR:'pan',    exEn:'bread',   exZh:'麵包' },
+  { id:'pi',  group:'voiced', row:'p', col:1, h:'ぴ', k:'ピ', r:'pi',  base:'hi',  mark:'h', ex:'えんぴつ', exR:'enpitsu',exEn:'pencil',  exZh:'鉛筆' },
+  { id:'pu',  group:'voiced', row:'p', col:2, h:'ぷ', k:'プ', r:'pu',  base:'fu',  mark:'h', ex:'てんぷら', exR:'tenpura',exEn:'tempura', exZh:'天婦羅' },
+  { id:'pe',  group:'voiced', row:'p', col:3, h:'ぺ', k:'ペ', r:'pe',  base:'he',  mark:'h', ex:'ぺん',     exR:'pen',    exEn:'pen',     exZh:'筆' },
+  { id:'po',  group:'voiced', row:'p', col:4, h:'ぽ', k:'ポ', r:'po',  base:'ho',  mark:'h', ex:'さんぽ',   exR:'sanpo',  exEn:'walk',    exZh:'散步' },
+
+  // === COMBO 33 (Yōon) ===
+  { id:'kya', group:'combo', row:'ky', col:0, h:'きゃ', k:'キャ', r:'kya', parts:['ki','ya'], ex:'きゃく',   exR:'kyaku',  exEn:'guest',    exZh:'客人' },
+  { id:'kyu', group:'combo', row:'ky', col:1, h:'きゅ', k:'キュ', r:'kyu', parts:['ki','yu'], ex:'きゅう',   exR:'kyuu',   exEn:'nine',     exZh:'九' },
+  { id:'kyo', group:'combo', row:'ky', col:2, h:'きょ', k:'キョ', r:'kyo', parts:['ki','yo'], ex:'きょう',   exR:'kyou',   exEn:'today',    exZh:'今天' },
+
+  { id:'sha', group:'combo', row:'sh', col:0, h:'しゃ', k:'シャ', r:'sha', parts:['shi','ya'], ex:'しゃしん', exR:'shashin',exEn:'photo',    exZh:'照片' },
+  { id:'shu', group:'combo', row:'sh', col:1, h:'しゅ', k:'シュ', r:'shu', parts:['shi','yu'], ex:'しゅみ',   exR:'shumi',  exEn:'hobby',    exZh:'興趣' },
+  { id:'sho', group:'combo', row:'sh', col:2, h:'しょ', k:'ショ', r:'sho', parts:['shi','yo'], ex:'しょくどう',exR:'shokudou',exEn:'diner',  exZh:'食堂' },
+
+  { id:'cha', group:'combo', row:'ch', col:0, h:'ちゃ', k:'チャ', r:'cha', parts:['chi','ya'], ex:'おちゃ',   exR:'ocha',   exEn:'tea',      exZh:'茶' },
+  { id:'chu', group:'combo', row:'ch', col:1, h:'ちゅ', k:'チュ', r:'chu', parts:['chi','yu'], ex:'ちゅうい', exR:'chuui',  exEn:'caution',  exZh:'注意' },
+  { id:'cho', group:'combo', row:'ch', col:2, h:'ちょ', k:'チョ', r:'cho', parts:['chi','yo'], ex:'ちょこ',   exR:'choko',  exEn:'chocolate',exZh:'巧克力' },
+
+  { id:'nya', group:'combo', row:'ny', col:0, h:'にゃ', k:'ニャ', r:'nya', parts:['ni','ya'], ex:'にゃんこ', exR:'nyanko', exEn:'kitty',    exZh:'貓咪' },
+  { id:'nyu', group:'combo', row:'ny', col:1, h:'にゅ', k:'ニュ', r:'nyu', parts:['ni','yu'], ex:'ぎゅうにゅう',exR:'gyuunyuu',exEn:'milk', exZh:'牛奶' },
+  { id:'nyo', group:'combo', row:'ny', col:2, h:'にょ', k:'ニョ', r:'nyo', parts:['ni','yo'], ex:'にょうぼう',exR:'nyoubou',exEn:'spouse',  exZh:'配偶' },
+
+  { id:'hya', group:'combo', row:'hy', col:0, h:'ひゃ', k:'ヒャ', r:'hya', parts:['hi','ya'], ex:'ひゃく',   exR:'hyaku',  exEn:'hundred',  exZh:'一百' },
+  { id:'hyu', group:'combo', row:'hy', col:1, h:'ひゅ', k:'ヒュ', r:'hyu', parts:['hi','yu'], ex:'ひゅうが', exR:'hyuuga', exEn:'sunny',    exZh:'向陽' },
+  { id:'hyo', group:'combo', row:'hy', col:2, h:'ひょ', k:'ヒョ', r:'hyo', parts:['hi','yo'], ex:'ひょう',   exR:'hyou',   exEn:'chart',    exZh:'表格' },
+
+  { id:'mya', group:'combo', row:'my', col:0, h:'みゃ', k:'ミャ', r:'mya', parts:['mi','ya'], ex:'みゃく',   exR:'myaku',  exEn:'pulse',    exZh:'脈搏' },
+  { id:'myu', group:'combo', row:'my', col:1, h:'みゅ', k:'ミュ', r:'myu', parts:['mi','yu'], ex:'みゅーじっく',exR:'myuujikku',exEn:'music',exZh:'音樂' },
+  { id:'myo', group:'combo', row:'my', col:2, h:'みょ', k:'ミョ', r:'myo', parts:['mi','yo'], ex:'みょうじ', exR:'myouji', exEn:'surname',  exZh:'姓氏' },
+
+  { id:'rya', group:'combo', row:'ry', col:0, h:'りゃ', k:'リャ', r:'rya', parts:['ri','ya'], ex:'りゃくご', exR:'ryakugo',exEn:'short form',exZh:'簡稱' },
+  { id:'ryu', group:'combo', row:'ry', col:1, h:'りゅ', k:'リュ', r:'ryu', parts:['ri','yu'], ex:'りゅう',   exR:'ryuu',   exEn:'dragon',   exZh:'龍' },
+  { id:'ryo', group:'combo', row:'ry', col:2, h:'りょ', k:'リョ', r:'ryo', parts:['ri','yo'], ex:'りょこう', exR:'ryokou', exEn:'travel',   exZh:'旅行' },
+
+  { id:'gya', group:'combo', row:'gy', col:0, h:'ぎゃ', k:'ギャ', r:'gya', parts:['gi','ya'], ex:'ぎゃく',   exR:'gyaku',  exEn:'reverse',  exZh:'相反' },
+  { id:'gyu', group:'combo', row:'gy', col:1, h:'ぎゅ', k:'ギュ', r:'gyu', parts:['gi','yu'], ex:'ぎゅうにく',exR:'gyuuniku',exEn:'beef',   exZh:'牛肉' },
+  { id:'gyo', group:'combo', row:'gy', col:2, h:'ぎょ', k:'ギョ', r:'gyo', parts:['gi','yo'], ex:'ぎょうざ', exR:'gyouza', exEn:'dumpling', exZh:'餃子' },
+
+  { id:'ja',  group:'combo', row:'j',  col:0, h:'じゃ', k:'ジャ', r:'ja',  parts:['ji','ya'], ex:'じゃあね', exR:'jaane',  exEn:'see you',  exZh:'再見' },
+  { id:'ju',  group:'combo', row:'j',  col:1, h:'じゅ', k:'ジュ', r:'ju',  parts:['ji','yu'], ex:'じゅう',   exR:'juu',    exEn:'ten',      exZh:'十' },
+  { id:'jo',  group:'combo', row:'j',  col:2, h:'じょ', k:'ジョ', r:'jo',  parts:['ji','yo'], ex:'じょうず', exR:'jouzu',  exEn:'skilled',  exZh:'擅長' },
+
+  { id:'bya', group:'combo', row:'by', col:0, h:'びゃ', k:'ビャ', r:'bya', parts:['bi','ya'], ex:'さんびゃく',exR:'sanbyaku',exEn:'300',    exZh:'三百' },
+  { id:'byu', group:'combo', row:'by', col:1, h:'びゅ', k:'ビュ', r:'byu', parts:['bi','yu'], ex:'びゅーてぃー',exR:'byuutii',exEn:'beauty', exZh:'美麗' },
+  { id:'byo', group:'combo', row:'by', col:2, h:'びょ', k:'ビョ', r:'byo', parts:['bi','yo'], ex:'びょういん',exR:'byouin', exEn:'hospital', exZh:'醫院' },
+
+  { id:'pya', group:'combo', row:'py', col:0, h:'ぴゃ', k:'ピャ', r:'pya', parts:['pi','ya'], ex:'ろっぴゃく',exR:'roppyaku',exEn:'600',    exZh:'六百' },
+  { id:'pyu', group:'combo', row:'py', col:1, h:'ぴゅ', k:'ピュ', r:'pyu', parts:['pi','yu'], ex:'こんぴゅーた',exR:'konpyuuta',exEn:'computer',exZh:'電腦' },
+  { id:'pyo', group:'combo', row:'py', col:2, h:'ぴょ', k:'ピョ', r:'pyo', parts:['pi','yo'], ex:'はっぴょう',exR:'happyou',exEn:'present',  exZh:'發表' }
+];
+
+const KANA_BY_ID = Object.create(null);
+for (const item of KANA_DATA) KANA_BY_ID[item.id] = item;
+
+const KANA_ROWS = {
+  basic:  ['a','k','s','t','n','h','m','y','r','w','nn'],
+  voiced: ['g','z','d','b','p'],
+  combo:  ['ky','sh','ch','ny','hy','my','ry','gy','j','by','py']
+};
+
+if (typeof module !== 'undefined') module.exports = { KANA_DATA, KANA_BY_ID, KANA_ROWS };
+</script>
+<script>
+'use strict';
+
+// Normalized [0..100] x [0..100] stroke-order polylines for all 46 Hiragana and 46 Katakana.
+// Voiced (dakuten / handakuten) and combo (yoon) kana are composed automatically from base glyphs.
+const STROKES_H = {
+  a:   [[[24,29],[48,25],[71,22]], [[47,12],[45,35],[45,60],[47,80]], [[64,42],[56,57],[44,72],[30,80],[22,74],[24,60],[36,48],[55,44],[73,49],[80,62],[74,77],[58,86]]],
+  i:   [[[26,28],[24,49],[26,68],[33,77],[42,67]], [[66,30],[74,45],[78,64]]],
+  u:   [[[40,15],[53,22],[61,27]], [[28,45],[44,37],[61,36],[70,46],[68,62],[57,78],[40,87]]],
+  e:   [[[37,16],[52,23],[58,28]], [[24,42],[44,38],[64,34],[48,54],[27,78],[44,62],[57,57],[61,67],[62,79],[70,83],[80,79]]],
+  o:   [[[21,30],[38,28],[55,25]], [[39,14],[38,44],[39,71],[32,81],[23,74],[24,60],[39,49],[58,47],[73,56],[75,71],[64,84],[50,86]], [[68,21],[77,30],[82,36]]],
+
+  ka:  [[[19,38],[39,34],[54,32],[58,43],[55,66],[48,80],[39,75]], [[41,17],[35,44],[26,68],[18,83]], [[68,31],[78,44],[83,61]]],
+  ki:  [[[25,28],[48,25],[70,22]], [[22,47],[48,43],[74,39]], [[40,13],[49,33],[59,51],[64,59],[53,56]], [[30,66],[33,78],[49,85],[68,83]]],
+  ku:  [[[59,16],[42,36],[26,50],[43,66],[62,84]]],
+  ke:  [[[25,22],[23,46],[23,70],[27,82],[34,71]], [[44,37],[62,35],[79,32]], [[63,16],[64,42],[62,67],[54,84]]],
+  ko:  [[[30,27],[49,25],[68,26],[64,34]], [[26,63],[30,76],[49,81],[71,79]]],
+
+  sa:  [[[22,35],[48,31],[74,27]], [[42,14],[52,35],[62,53],[66,60],[55,57]], [[30,68],[35,80],[51,85],[68,83]]],
+  shi: [[[38,18],[37,48],[38,71],[47,82],[61,81],[74,69],[79,54]]],
+  su:  [[[20,28],[50,26],[80,24]], [[55,12],[55,44],[52,58],[41,62],[34,54],[38,44],[49,42],[57,51],[56,69],[47,83],[36,88]]],
+  se:  [[[18,40],[50,37],[81,34]], [[64,17],[64,42],[62,58],[53,55]], [[37,19],[36,48],[37,70],[47,79],[66,80],[76,77]]],
+  so:  [[[32,20],[51,18],[64,18],[44,35],[25,50],[50,45],[72,42],[54,51],[41,64],[42,78],[55,84],[70,82]]],
+
+  ta:  [[[21,30],[40,27],[56,24]], [[42,14],[34,42],[26,66],[19,84]], [[48,47],[64,45],[76,44]], [[48,70],[54,79],[68,81],[79,79]]],
+  chi: [[[21,30],[48,26],[74,23]], [[44,12],[38,37],[32,57],[47,47],[64,45],[75,54],[72,70],[59,82],[41,85]]],
+  tsu: [[[19,38],[42,27],[66,25],[79,36],[77,55],[64,71],[45,80]]],
+  te:  [[[20,29],[48,25],[76,22],[57,33],[44,50],[43,67],[52,79],[68,82]]],
+  to:  [[[38,16],[44,35],[49,47]], [[72,30],[52,44],[35,59],[32,74],[44,83],[63,82],[76,78]]],
+
+  na:  [[[19,31],[38,28],[52,26]], [[38,13],[32,37],[24,57],[18,70]], [[63,25],[75,33],[82,39]], [[63,43],[64,63],[60,79],[48,84],[39,77],[42,67],[55,66],[71,72],[79,79]]],
+  ni:  [[[25,20],[23,46],[23,71],[27,82],[34,71]], [[47,30],[63,29],[75,30]], [[46,65],[52,76],[67,79],[79,76]]],
+  nu:  [[[28,26],[31,49],[39,69],[47,80]], [[54,19],[48,47],[36,72],[23,77],[20,66],[29,51],[48,41],[69,43],[80,55],[77,72],[64,81],[54,75],[56,65],[68,67],[81,78]]],
+  ne:  [[[29,14],[28,48],[28,86]], [[16,35],[32,31],[40,30],[25,53],[16,66],[38,44],[58,31],[74,36],[77,55],[72,73],[61,81],[51,75],[54,66],[66,68],[81,79]]],
+  no:  [[[51,26],[46,49],[35,69],[22,74],[18,62],[25,43],[42,27],[63,25],[77,37],[79,57],[70,74],[55,83]]],
+
+  ha:  [[[24,18],[22,46],[22,72],[26,83],[33,72]], [[42,35],[61,32],[78,29]], [[63,16],[64,44],[64,67],[58,80],[45,82],[38,74],[42,65],[56,66],[71,72],[80,79]]],
+  hi:  [[[20,26],[37,22],[28,45],[25,65],[34,80],[51,83],[66,73],[72,53],[69,32],[76,47],[83,61]]],
+  fu:  [[[42,15],[53,21],[59,25]], [[46,37],[57,46],[61,60],[54,76],[42,84],[36,78]], [[26,52],[20,66],[19,77]], [[72,50],[80,62],[84,74]]],
+  he:  [[[14,56],[27,42],[36,34],[47,42],[64,58],[85,73]]],
+  ho:  [[[24,18],[22,46],[22,72],[26,83],[33,72]], [[42,26],[61,24],[77,22]], [[42,46],[61,44],[77,42]], [[62,25],[63,50],[62,71],[55,81],[43,81],[38,72],[43,64],[56,65],[70,71],[79,78]]],
+
+  ma:  [[[23,28],[50,25],[75,23]], [[24,49],[50,46],[74,44]], [[51,14],[52,44],[52,69],[46,82],[33,82],[27,73],[32,64],[47,65],[64,71],[76,80]]],
+  mi:  [[[26,24],[45,21],[57,21],[43,43],[32,62],[22,68],[18,58],[28,49],[48,46],[68,51],[82,59]], [[70,35],[69,56],[62,74],[52,85]]],
+  mu:  [[[22,31],[39,28],[54,25]], [[40,14],[40,42],[38,63],[29,67],[23,59],[28,49],[39,52],[38,70],[45,82],[64,84],[76,78],[74,63]], [[68,25],[79,34],[83,41]]],
+  me:  [[[28,27],[31,50],[39,70],[47,80]], [[56,19],[49,47],[36,72],[22,76],[20,64],[31,47],[52,37],[72,41],[81,56],[76,74],[62,84]]],
+  mo:  [[[47,13],[40,44],[36,68],[42,82],[58,84],[72,77],[74,60]], [[23,37],[45,35],[65,33]], [[21,59],[44,57],[64,54]]],
+
+  ya:  [[[19,49],[41,37],[64,34],[78,41],[78,56],[67,67],[54,67]], [[54,17],[60,26],[64,32]], [[34,19],[43,44],[52,70],[59,86]]],
+  yu:  [[[24,23],[22,50],[24,74],[32,57],[47,40],[66,38],[79,49],[77,67],[62,78],[44,78]], [[57,17],[59,45],[57,72],[49,87]]],
+  yo:  [[[51,33],[66,31],[77,29]], [[51,14],[52,44],[52,69],[45,82],[31,82],[24,73],[30,63],[46,63],[65,69],[78,78]]],
+
+  ra:  [[[41,15],[54,23],[61,28]], [[30,34],[26,56],[26,64],[41,51],[59,49],[72,58],[71,72],[57,83],[38,86]]],
+  ri:  [[[30,19],[28,45],[31,62],[39,53]], [[63,16],[66,38],[64,61],[55,78],[44,86]]],
+  ru:  [[[30,21],[50,18],[64,18],[44,37],[25,52],[48,45],[70,45],[78,58],[72,74],[55,83],[37,81],[34,71],[44,65],[55,71],[59,81]]],
+  re:  [[[30,14],[29,48],[29,85]], [[15,35],[32,31],[40,30],[25,53],[16,66],[38,44],[59,30],[70,34],[69,56],[69,75],[74,83],[84,74]]],
+  ro:  [[[30,22],[51,19],[65,19],[45,38],[26,54],[49,47],[71,48],[78,61],[71,76],[54,84],[36,86]]],
+
+  wa:  [[[30,14],[29,48],[29,85]], [[15,35],[32,31],[40,30],[25,53],[16,66],[39,44],[61,32],[75,38],[79,56],[73,74],[55,85]]],
+  wo:  [[[25,28],[48,26],[70,23]], [[47,13],[39,35],[31,52],[46,45],[55,54],[55,66]], [[75,44],[53,51],[33,63],[30,77],[42,85],[62,84],[74,81]]],
+  n:   [[[53,16],[41,42],[28,67],[19,82],[34,62],[51,50],[60,55],[57,72],[60,82],[71,82],[80,72],[85,59]]]
+};
+
+const STROKES_K = {
+  a:   [[[20,24],[51,22],[79,21],[67,38],[54,51]], [[50,37],[50,58],[43,75],[30,85]]],
+  i:   [[[69,17],[52,36],[34,50],[17,59]], [[51,42],[51,64],[51,86]]],
+  u:   [[[50,14],[50,24],[50,30]], [[24,31],[24,42],[24,52]], [[24,32],[51,30],[75,30],[70,51],[56,72],[38,85]]],
+  e:   [[[26,26],[50,25],[74,24]], [[50,26],[50,52],[50,76]], [[18,77],[50,76],[82,76]]],
+  o:   [[[19,35],[51,33],[81,32]], [[59,15],[59,49],[59,80],[51,87],[43,80]], [[57,37],[41,56],[22,72]]],
+
+  ka:  [[[20,35],[49,33],[76,32],[74,58],[67,79],[58,83],[50,76]], [[50,16],[47,42],[37,67],[21,84]]],
+  ki:  [[[22,36],[50,32],[76,28]], [[17,59],[50,54],[81,50]], [[42,15],[50,47],[59,84]]],
+  ku:  [[[46,16],[36,34],[22,49]], [[41,30],[58,28],[73,27],[66,50],[50,71],[30,85]]],
+  ke:  [[[40,17],[31,37],[19,53]], [[34,37],[58,34],[81,32]], [[60,36],[57,57],[48,74],[33,85]]],
+  ko:  [[[23,28],[50,27],[75,26],[75,52],[75,76]], [[23,76],[49,76],[75,76]]],
+
+  sa:  [[[18,37],[50,35],[82,34]], [[35,20],[35,38],[35,54]], [[63,16],[63,46],[58,69],[43,84]]],
+  shi: [[[27,23],[36,28],[42,32]], [[19,43],[29,48],[35,52]], [[28,80],[49,70],[68,54],[80,34]]],
+  su:  [[[25,26],[49,25],[71,24],[61,46],[44,67],[22,82]], [[54,55],[68,69],[81,82]]],
+  se:  [[[17,45],[49,38],[81,32],[71,48],[61,58]], [[39,18],[38,48],[39,71],[50,80],[69,80],[79,77]]],
+  so:  [[[26,24],[34,38],[39,46]], [[75,22],[67,46],[52,69],[31,84]]],
+
+  ta:  [[[46,16],[36,36],[22,52]], [[41,29],[58,27],[73,26],[66,50],[50,71],[31,85]], [[37,48],[49,57],[59,64]]],
+  chi: [[[67,18],[46,24],[25,29]], [[19,49],[50,47],[81,46]], [[52,25],[52,50],[46,72],[31,85]]],
+  tsu: [[[21,25],[27,38],[30,45]], [[43,21],[48,34],[51,42]], [[77,26],[68,50],[53,72],[32,85]]],
+  te:  [[[26,22],[50,21],[73,20]], [[18,45],[50,44],[81,43]], [[52,45],[50,62],[42,76],[29,85]]],
+  to:  [[[38,16],[38,50],[38,85]], [[40,42],[57,49],[72,58]]],
+
+  na:  [[[18,39],[50,37],[81,36]], [[52,16],[52,48],[46,71],[31,85]]],
+  ni:  [[[27,30],[50,29],[71,28]], [[17,73],[50,72],[83,71]]],
+  nu:  [[[25,25],[50,24],[73,23],[64,47],[47,69],[24,84]], [[37,44],[56,60],[75,78]]],
+  ne:  [[[46,14],[52,21],[56,26]], [[23,34],[49,32],[74,30],[58,47],[38,63],[19,73]], [[50,51],[50,69],[50,86]], [[54,53],[68,61],[80,69]]],
+  no:  [[[70,22],[59,46],[43,68],[23,83]]],
+
+  ha:  [[[38,26],[31,52],[18,79]], [[62,25],[71,52],[84,79]]],
+  hi:  [[[73,32],[51,40],[31,46]], [[29,18],[29,48],[29,72],[39,81],[60,82],[78,79]]],
+  fu:  [[[21,26],[49,25],[76,24],[68,49],[52,71],[30,85]]],
+  he:  [[[14,56],[27,42],[36,34],[47,42],[64,58],[85,73]]],
+  ho:  [[[20,33],[50,32],[80,31]], [[50,15],[50,49],[50,85]], [[32,48],[25,63],[19,75]], [[68,48],[76,62],[83,74]]],
+
+  ma:  [[[19,29],[50,27],[79,26],[66,47],[52,61]], [[39,51],[52,64],[64,77]]],
+  mi:  [[[28,22],[50,27],[71,33]], [[28,46],[48,51],[66,57]], [[24,71],[51,77],[77,85]]],
+  mu:  [[[51,19],[36,49],[20,76],[49,73],[74,69]], [[66,53],[76,69],[83,83]]],
+  me:  [[[71,20],[55,48],[38,71],[21,85]], [[30,36],[52,53],[72,71]]],
+  mo:  [[[22,28],[49,27],[74,26]], [[18,52],[50,51],[81,50]], [[42,29],[41,56],[42,74],[52,81],[69,81],[78,78]]],
+
+  ya:  [[[18,43],[49,36],[78,30],[68,46],[58,56]], [[40,17],[48,49],[58,84]]],
+  yu:  [[[25,30],[49,29],[71,28],[67,52],[63,75]], [[18,76],[50,76],[82,76]]],
+  yo:  [[[25,27],[49,26],[73,25],[73,52],[73,77]], [[26,52],[50,51],[72,51]], [[24,77],[49,77],[73,77]]],
+
+  ra:  [[[29,22],[50,21],[70,20]], [[20,42],[49,40],[77,39],[69,59],[53,75],[32,86]]],
+  ri:  [[[30,22],[30,42],[30,58]], [[67,18],[67,48],[61,72],[44,85]]],
+  ru:  [[[36,21],[35,48],[27,70],[17,83]], [[57,19],[57,49],[57,74],[63,80],[75,70],[82,55]]],
+  re:  [[[30,19],[30,50],[30,78],[47,73],[66,61],[80,44]]],
+  ro:  [[[24,27],[24,52],[24,77]], [[25,27],[50,27],[75,27],[75,52],[75,77]], [[25,77],[50,77],[75,77]]],
+
+  wa:  [[[25,24],[25,39],[25,52]], [[26,25],[50,24],[75,24],[71,48],[56,70],[36,84]]],
+  wo:  [[[22,26],[50,25],[76,24]], [[23,49],[48,48],[70,47]], [[75,26],[69,51],[55,72],[34,85]]],
+  n:   [[[24,26],[34,34],[42,41]], [[22,78],[45,67],[67,50],[80,31]]]
+};
+
+const DAKUTEN = [
+  [[74,14],[81,25]],
+  [[85,11],[92,22]]
+];
+
+const HANDAKUTEN = [
+  [[85,12],[90,14],[92,19],[90,24],[85,26],[80,24],[78,19],[80,14],[85,12]]
+];
+
+function transformStrokes(strokes, sx, sy, ox, oy) {
+  return strokes.map(pts => pts.map(([x, y]) => [+(x * sx + ox).toFixed(1), +(y * sy + oy).toFixed(1)]));
+}
+
+function getKanaStrokes(item, script) {
+  if (!item) return [];
+  const table = script === 'k' ? STROKES_K : STROKES_H;
+  if (item.group === 'basic') return table[item.id] || [];
+  if (item.group === 'voiced') {
+    const base = transformStrokes(table[item.base] || [], 0.86, 0.90, 0, 8);
+    const marks = item.mark === 'h' ? HANDAKUTEN : DAKUTEN;
+    return base.concat(marks);
+  }
+  if (item.group === 'combo' && item.parts && typeof KANA_BY_ID !== 'undefined') {
+    const first = getKanaStrokes(KANA_BY_ID[item.parts[0]], script);
+    const second = getKanaStrokes(KANA_BY_ID[item.parts[1]], script);
+    return transformStrokes(first, 0.56, 0.80, 0, 12)
+      .concat(transformStrokes(second, 0.44, 0.48, 55, 42));
+  }
+  return [];
+}
+
+if (typeof module !== 'undefined') module.exports = { STROKES_H, STROKES_K, getKanaStrokes };
+</script>
+<script>
+'use strict';
+
+// Full 18-language message table. English is default; zh-TW and all 16 other locales are complete.
+const messages = {
+  "en": {
+    "name": "English",
+    "appName": "Kana Drill",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "tabTrace": "Trace",
+    "tabChart": "Chart",
+    "tabQuiz": "Quiz",
+    "hiragana": "Hiragana",
+    "katakana": "Katakana",
+    "mixed": "Mix",
+    "speak": "Listen",
+    "animate": "Strokes",
+    "guide": "Guide",
+    "undo": "Undo",
+    "prev": "Prev",
+    "next": "Next",
+    "markPracticed": "Mark done",
+    "markedDone": "Practiced",
+    "groupBasic": "Basic 46",
+    "groupVoiced": "Voiced 25",
+    "groupCombo": "Combo 33",
+    "groupAll": "All 104",
+    "practiced": "Practiced",
+    "accuracy": "Accuracy",
+    "streak": "Streak",
+    "chartHint": "Tap any kana to hear it. Double-tap to jump straight to tracing.",
+    "quizListen": "Listen → Kana",
+    "quizRead": "Kana → Romaji",
+    "playSound": "Play sound",
+    "slow": "0.7×",
+    "showHint": "Show romaji hint",
+    "traceThis": "Trace",
+    "roundDone": "Round complete",
+    "score": "Score",
+    "bestStreak": "Best streak",
+    "missedItems": "To review:",
+    "retryMissed": "Review missed",
+    "newRound": "New round",
+    "shareResult": "Share",
+    "backupTitle": "Local progress & JSON backup",
+    "backupHint": "All practice logs and quiz stats stay only on this device. Export a JSON file anytime to back up or move across devices.",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "resetProgress": "Reset progress",
+    "confirmReset": "Confirm reset",
+    "cancel": "Cancel",
+    "shortcutsTitle": "Tips & shortcuts",
+    "shortcutsHint": "Trace mode supports touch, pen, and mouse. Quiz mode supports keys 1–4 to answer, R to replay audio, and Enter for the next question.",
+    "strokeGood": "Nice stroke",
+    "strokeDone": "All strokes traced",
+    "strokeTry": "Follow the red marker",
+    "freehand": "Free",
+    "audioUnavailable": "Japanese speech voice unavailable on this device — showing romaji cues.",
+    "correctMsg": "Correct!",
+    "wrongMsg": "Answer:",
+    "exported": "Backup downloaded.",
+    "imported": "Progress imported.",
+    "importInvalid": "Invalid backup file.",
+    "resetDone": "Progress cleared.",
+    "shareCopied": "Result copied.",
+    "canvasLabel": "Kana tracing pad",
+    "exampleSpeakLabel": "Listen to example word",
+    "speakLabel": "Pronounce kana"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appName": "五十音速記練字",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "tabTrace": "描紅",
+    "tabChart": "五十音",
+    "tabQuiz": "測驗",
+    "hiragana": "平假名",
+    "katakana": "片假名",
+    "mixed": "混合",
+    "speak": "發音",
+    "animate": "筆順",
+    "guide": "底稿",
+    "undo": "復原",
+    "prev": "上一個",
+    "next": "下一個",
+    "markPracticed": "標記熟練",
+    "markedDone": "已熟練",
+    "groupBasic": "清音 46",
+    "groupVoiced": "濁・半濁 25",
+    "groupCombo": "拗音 33",
+    "groupAll": "全部 104",
+    "practiced": "已熟練",
+    "accuracy": "正確率",
+    "streak": "連勝",
+    "chartHint": "點一下聽發音，點兩下直接進入描紅練寫。",
+    "quizListen": "聽音 → 選字",
+    "quizRead": "看字 → 選音",
+    "playSound": "播放發音",
+    "slow": "慢速 0.7×",
+    "showHint": "顯示羅馬拼音",
+    "traceThis": "描紅",
+    "roundDone": "本輪完成",
+    "score": "得分",
+    "bestStreak": "最高連勝",
+    "missedItems": "待加強：",
+    "retryMissed": "重練錯題",
+    "newRound": "再來一輪",
+    "shareResult": "分享成績",
+    "backupTitle": "本機進度與 JSON 備份",
+    "backupHint": "所有練習紀錄與測驗數據僅保留於此裝置，隨時可匯出 JSON 備份或還原。",
+    "exportJson": "匯出 JSON",
+    "importJson": "匯入 JSON",
+    "resetProgress": "重置進度",
+    "confirmReset": "確定重置",
+    "cancel": "取消",
+    "shortcutsTitle": "操作提示與快捷鍵",
+    "shortcutsHint": "描紅支援觸控、手寫筆與滑鼠。測驗可用鍵盤 1–4 作答、R 重聽發音、Enter 下一題。",
+    "strokeGood": "這筆不錯",
+    "strokeDone": "筆順描完",
+    "strokeTry": "沿紅點方向落筆",
+    "freehand": "自由寫",
+    "audioUnavailable": "此裝置無日語語音，已自動顯示羅馬拼音提示。",
+    "correctMsg": "答對了！",
+    "wrongMsg": "正確答案：",
+    "exported": "已下載 JSON 備份。",
+    "imported": "已匯入學習進度。",
+    "importInvalid": "備份檔格式無效。",
+    "resetDone": "已清空練習進度。",
+    "shareCopied": "已複製成績。",
+    "canvasLabel": "假名描紅練習區",
+    "exampleSpeakLabel": "播放例詞發音",
+    "speakLabel": "播放假名發音"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appName": "五十音速记练字",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "tabTrace": "描红",
+    "tabChart": "五十音",
+    "tabQuiz": "测验",
+    "hiragana": "平假名",
+    "katakana": "片假名",
+    "mixed": "混合",
+    "speak": "发音",
+    "animate": "笔顺",
+    "guide": "底稿",
+    "undo": "撤销",
+    "prev": "上一个",
+    "next": "下一个",
+    "markPracticed": "标记熟练",
+    "markedDone": "已熟练",
+    "groupBasic": "清音 46",
+    "groupVoiced": "浊・半浊 25",
+    "groupCombo": "拗音 33",
+    "groupAll": "全部 104",
+    "practiced": "已熟练",
+    "accuracy": "正确率",
+    "streak": "连胜",
+    "chartHint": "点一下听发音，双击直接进入描红练写。",
+    "quizListen": "听音 → 选字",
+    "quizRead": "看字 → 选音",
+    "playSound": "播放发音",
+    "slow": "慢速 0.7×",
+    "showHint": "显示罗马拼音",
+    "traceThis": "描红",
+    "roundDone": "本轮完成",
+    "score": "得分",
+    "bestStreak": "最高连胜",
+    "missedItems": "待加强：",
+    "retryMissed": "重练错题",
+    "newRound": "再来一轮",
+    "shareResult": "分享成绩",
+    "backupTitle": "本地进度与 JSON 备份",
+    "backupHint": "所有练习记录仅保存在本设备，随时可导出 JSON 备份或恢复。",
+    "exportJson": "导出 JSON",
+    "importJson": "导入 JSON",
+    "resetProgress": "重置进度",
+    "confirmReset": "确认重置",
+    "cancel": "取消",
+    "shortcutsTitle": "操作提示与快捷键",
+    "shortcutsHint": "描红支持触控、手写笔和鼠标。测验可用 1–4 作答、R 重听、Enter 下一题。",
+    "strokeGood": "这笔不错",
+    "strokeDone": "笔顺描完",
+    "strokeTry": "沿红点方向落笔",
+    "freehand": "自由写",
+    "audioUnavailable": "此设备无日语语音，已自动显示罗马拼音提示。",
+    "correctMsg": "答对了！",
+    "wrongMsg": "正确答案：",
+    "exported": "已下载 JSON 备份。",
+    "imported": "已导入学习进度。",
+    "importInvalid": "备份文件格式无效。",
+    "resetDone": "已清空练习进度。",
+    "shareCopied": "已复制成绩。",
+    "canvasLabel": "假名描红练习区",
+    "exampleSpeakLabel": "播放例词发音",
+    "speakLabel": "播放假名发音"
+  },
+  "ja": {
+    "name": "日本語",
+    "appName": "かなドリル",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "tabTrace": "なぞり書き",
+    "tabChart": "五十音表",
+    "tabQuiz": "クイズ",
+    "hiragana": "ひらがな",
+    "katakana": "カタカナ",
+    "mixed": "両方",
+    "speak": "発音",
+    "animate": "書き順",
+    "guide": "下書き",
+    "undo": "戻す",
+    "prev": "前へ",
+    "next": "次へ",
+    "markPracticed": "練習済み",
+    "markedDone": "完了",
+    "groupBasic": "清音 46",
+    "groupVoiced": "濁・半濁 25",
+    "groupCombo": "拗音 33",
+    "groupAll": "すべて 104",
+    "practiced": "練習済み",
+    "accuracy": "正答率",
+    "streak": "連続",
+    "chartHint": "タップで発音、ダブルタップでなぞり書きへ移動します。",
+    "quizListen": "聴き取り",
+    "quizRead": "読み方",
+    "playSound": "音声を再生",
+    "slow": "ゆっくり 0.7×",
+    "showHint": "ローマ字ヒント",
+    "traceThis": "書く",
+    "roundDone": "ラウンド完了",
+    "score": "スコア",
+    "bestStreak": "最高連続",
+    "missedItems": "復習:",
+    "retryMissed": "間違いを復習",
+    "newRound": "もう一度",
+    "shareResult": "共有",
+    "backupTitle": "記録と JSON バックアップ",
+    "backupHint": "学習記録はこの端末にのみ保存されます。いつでも JSON で書き出し・読み込みできます。",
+    "exportJson": "JSON 書き出し",
+    "importJson": "JSON 読み込み",
+    "resetProgress": "記録を消去",
+    "confirmReset": "消去する",
+    "cancel": "キャンセル",
+    "shortcutsTitle": "ヒントとショートカット",
+    "shortcutsHint": "タッチ・ペン・マウス対応。クイズは 1–4 キーで回答、R で再生、Enter で次へ進みます。",
+    "strokeGood": "いい線です",
+    "strokeDone": "書き終わりました",
+    "strokeTry": "赤い丸からなぞる",
+    "freehand": "自由書き",
+    "audioUnavailable": "日本語音声がないためローマ字を表示します。",
+    "correctMsg": "正解！",
+    "wrongMsg": "正解：",
+    "exported": "JSON を保存しました。",
+    "imported": "記録を読み込みました。",
+    "importInvalid": "無効なファイルです。",
+    "resetDone": "記録を消去しました。",
+    "shareCopied": "結果をコピーしました。",
+    "canvasLabel": "かな練習キャンバス",
+    "exampleSpeakLabel": "例文を発音",
+    "speakLabel": "かなを発音"
+  }
+};
+
+// Concise, natural localized packs for the remaining 14 languages (preserving full template shell strings).
+const extraLocales = {
+  "ko": {
+    "name": "한국어", "appName": "가나 쓰기 연습",
+    "pastTitle": "버전 기록", "pastCurrent": "현재 버전", "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기", "savePast": "다운로드", "pastAll": "모든 버전 표시", "pastLoading": "불러오는 중…", "pastEmpty": "사용 가능한 이전 버전이 없습니다.", "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어", "auto": "자동", "help": "도움말", "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.", "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드", "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.", "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.", "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.", "feedback": "문제 신고 / 제안 / 새 앱 요청", "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치", "checking": "확인 중…", "latest": "최신 버전입니다.", "updated": "새 버전은 다음에 열 때 적용됩니다.", "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "tabTrace": "쓰기", "tabChart": "오십음표", "tabQuiz": "퀴즈", "hiragana": "히라가나", "katakana": "가타카나", "mixed": "혼합",
+    "speak": "듣기", "animate": "획순", "guide": "가이드", "undo": "되돌리기", "prev": "이전", "next": "다음",
+    "markPracticed": "완료 표시", "markedDone": "완료됨", "groupBasic": "청음 46", "groupVoiced": "탁음 25", "groupCombo": "요음 33", "groupAll": "전체 104",
+    "practiced": "연습함", "accuracy": "정확도", "streak": "연속", "chartHint": "가나를 탭해 발음을 듣고, 두 번 탭해 바로 써보세요.",
+    "quizListen": "듣기 → 가나", "quizRead": "가나 → 로마자", "playSound": "소리 재생", "slow": "느리게 0.7×", "showHint": "로마자 힌트", "traceThis": "쓰기",
+    "roundDone": "라운드 완료", "score": "점수", "bestStreak": "최고 연속", "missedItems": "복습:", "retryMissed": "오답 복습", "newRound": "새 라운드", "shareResult": "공유",
+    "backupTitle": "로컬 기록 및 JSON 백업", "backupHint": "모든 기록은 이 기기에만 저장됩니다. 언제든 JSON으로 백업할 수 있습니다.", "exportJson": "JSON 내보내기", "importJson": "JSON 가져오기",
+    "resetProgress": "기록 초기화", "confirmReset": "초기화 확인", "cancel": "취소", "shortcutsTitle": "팁과 단축키", "shortcutsHint": "터치·펜·마우스 지원. 퀴즈는 1–4, R 재생, Enter 다음 문제.",
+    "strokeGood": "좋아요", "strokeDone": "획순 완료", "strokeTry": "빨간 점을 따라가세요", "freehand": "자유", "audioUnavailable": "일본어 음성이 없어 로마자를 표시합니다.",
+    "correctMsg": "정답!", "wrongMsg": "정답:", "exported": "백업을 저장했습니다.", "imported": "기록을 가져왔습니다.", "importInvalid": "잘못된 백업 파일입니다.", "resetDone": "기록을 지웠습니다.", "shareCopied": "결과가 복사되었습니다.",
+    "canvasLabel": "가나 쓰기 칸", "exampleSpeakLabel": "예시 단어 듣기", "speakLabel": "가나 발음 듣기"
+  },
+  "es": {
+    "name": "Español", "appName": "Práctica Kana",
+    "pastTitle": "Historial de versiones", "pastCurrent": "Versión actual", "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir", "savePast": "Descargar", "pastAll": "Ver todas las versiones", "pastLoading": "Cargando…", "pastEmpty": "No hay versiones anteriores disponibles.", "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma", "auto": "Automático", "help": "Ayuda", "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.", "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión", "browserUpdates": "El navegador busca actualizaciones al abrir la página.", "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.", "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.", "feedback": "Reportar problema / sugerencia / idea", "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones", "checking": "Buscando…", "latest": "Ya tienes la última versión.", "updated": "La actualización se aplicará la próxima vez que abras la aplicación.", "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "tabTrace": "Trazar", "tabChart": "Tabla", "tabQuiz": "Test", "hiragana": "Hiragana", "katakana": "Katakana", "mixed": "Mixto",
+    "speak": "Oír", "animate": "Trazos", "guide": "Guía", "undo": "Deshacer", "prev": "Ant.", "next": "Sig.",
+    "markPracticed": "Listo", "markedDone": "Practicado", "groupBasic": "Básicos 46", "groupVoiced": "Sonoros 25", "groupCombo": "Dígrafos 33", "groupAll": "Todos 104",
+    "practiced": "Practicado", "accuracy": "Precisión", "streak": "Racha", "chartHint": "Toca un kana para escucharlo. Doble toque para trazar.",
+    "quizListen": "Oír → Kana", "quizRead": "Kana → Romaji", "playSound": "Reproducir", "slow": "0.7×", "showHint": "Ver romaji", "traceThis": "Trazar",
+    "roundDone": "Ronda completa", "score": "Puntos", "bestStreak": "Mejor racha", "missedItems": "Repasar:", "retryMissed": "Repasar fallos", "newRound": "Nueva ronda", "shareResult": "Compartir",
+    "backupTitle": "Progreso local y copia JSON", "backupHint": "Los datos solo se guardan en este dispositivo. Exporta o importa JSON cuando quieras.", "exportJson": "Exportar JSON", "importJson": "Importar JSON",
+    "resetProgress": "Reiniciar progreso", "confirmReset": "Confirmar", "cancel": "Cancelar", "shortcutsTitle": "Atajos", "shortcutsHint": "Trazar funciona con dedo, lápiz o ratón. Test: 1–4, R para repetir, Enter siguiente.",
+    "strokeGood": "Bien", "strokeDone": "Trazos listos", "strokeTry": "Sigue el punto rojo", "freehand": "Libre", "audioUnavailable": "Sin voz japonesa disponible; se muestra romaji.",
+    "correctMsg": "¡Correcto!", "wrongMsg": "Respuesta:", "exported": "Copia descargada.", "imported": "Progreso importado.", "importInvalid": "Archivo inválido.", "resetDone": "Progreso borrado.", "shareCopied": "Resultado copiado.",
+    "canvasLabel": "Lienzo kana", "exampleSpeakLabel": "Escuchar ejemplo", "speakLabel": "Pronunciar kana"
+  },
+  "pt": {
+    "name": "Português", "appName": "Treino Kana",
+    "pastTitle": "Histórico de versões", "pastCurrent": "Versão atual", "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir", "savePast": "Baixar", "pastAll": "Ver todas as versões", "pastLoading": "Carregando…", "pastEmpty": "Não há versões anteriores disponíveis.", "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma", "auto": "Automático", "help": "Ajuda", "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.", "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline", "browserUpdates": "O navegador procura atualizações ao abrir a página.", "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.", "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.", "feedback": "Relatar problema / sugestão / ideia", "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações", "checking": "Verificando…", "latest": "Você já tem a versão mais recente.", "updated": "A nova versão será aplicada na próxima vez que abrir o app.", "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "tabTrace": "Traçar", "tabChart": "Tabela", "tabQuiz": "Quiz", "hiragana": "Hiragana", "katakana": "Katakana", "mixed": "Misto",
+    "speak": "Ouvir", "animate": "Traços", "guide": "Guia", "undo": "Desfazer", "prev": "Ant.", "next": "Próx.",
+    "markPracticed": "Feito", "markedDone": "Praticado", "groupBasic": "Básicos 46", "groupVoiced": "Sonoros 25", "groupCombo": "Combos 33", "groupAll": "Todos 104",
+    "practiced": "Praticado", "accuracy": "Precisão", "streak": "Sequência", "chartHint": "Toque para ouvir. Toque duplo para traçar.",
+    "quizListen": "Ouvir → Kana", "quizRead": "Kana → Romaji", "playSound": "Reproduzir", "slow": "0.7×", "showHint": "Mostrar romaji", "traceThis": "Traçar",
+    "roundDone": "Rodada concluída", "score": "Pontos", "bestStreak": "Recorde", "missedItems": "Revisar:", "retryMissed": "Revisar erros", "newRound": "Nova rodada", "shareResult": "Compartilhar",
+    "backupTitle": "Progresso local e JSON", "backupHint": "Dados salvos apenas neste aparelho. Exporte ou importe JSON.", "exportJson": "Exportar JSON", "importJson": "Importar JSON",
+    "resetProgress": "Zerar progresso", "confirmReset": "Confirmar", "cancel": "Cancelar", "shortcutsTitle": "Dicas e atalhos", "shortcutsHint": "Toque, caneta ou mouse. Quiz: 1–4, R repetir, Enter avançar.",
+    "strokeGood": "Ótimo traço", "strokeDone": "Traços concluídos", "strokeTry": "Siga o ponto vermelho", "freehand": "Livre", "audioUnavailable": "Voz japonesa indisponível; exibindo romaji.",
+    "correctMsg": "Correto!", "wrongMsg": "Resposta:", "exported": "Backup baixado.", "imported": "Progresso importado.", "importInvalid": "Arquivo inválido.", "resetDone": "Progresso limpo.", "shareCopied": "Resultado copiado.",
+    "canvasLabel": "Quadro de traço", "exampleSpeakLabel": "Ouvir exemplo", "speakLabel": "Pronunciar kana"
+  },
+  "fr": {
+    "name": "Français", "appName": "Atelier Kana",
+    "pastTitle": "Historique des versions", "pastCurrent": "Version actuelle", "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir", "savePast": "Télécharger", "pastAll": "Voir toutes les versions", "pastLoading": "Chargement…", "pastEmpty": "Aucune version antérieure disponible.", "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue", "auto": "Automatique", "help": "Aide", "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.", "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne", "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.", "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.", "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.", "feedback": "Signaler un bug / suggestion / idée", "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour", "checking": "Vérification…", "latest": "La version est à jour.", "updated": "La mise à jour s’appliquera à la prochaine ouverture.", "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "tabTrace": "Tracer", "tabChart": "Tableau", "tabQuiz": "Quiz", "hiragana": "Hiragana", "katakana": "Katakana", "mixed": "Mixte",
+    "speak": "Écouter", "animate": "Traits", "guide": "Guide", "undo": "Annuler", "prev": "Préc.", "next": "Suiv.",
+    "markPracticed": "Fait", "markedDone": "Pratiqué", "groupBasic": "Base 46", "groupVoiced": "Voisés 25", "groupCombo": "Combos 33", "groupAll": "Tout 104",
+    "practiced": "Pratiqué", "accuracy": "Précision", "streak": "Série", "chartHint": "Touchez pour écouter. Double-touchez pour tracer.",
+    "quizListen": "Écoute → Kana", "quizRead": "Kana → Romaji", "playSound": "Écouter", "slow": "0.7×", "showHint": "Indice romaji", "traceThis": "Tracer",
+    "roundDone": "Série terminée", "score": "Score", "bestStreak": "Meilleure série", "missedItems": "À revoir :", "retryMissed": "Revoir erreurs", "newRound": "Nouvelle série", "shareResult": "Partager",
+    "backupTitle": "Sauvegarde locale JSON", "backupHint": "Données locales uniquement. Exportez ou importez en JSON.", "exportJson": "Exporter JSON", "importJson": "Importer JSON",
+    "resetProgress": "Réinitialiser", "confirmReset": "Confirmer", "cancel": "Annuler", "shortcutsTitle": "Raccourcis", "shortcutsHint": "Tactile, stylet ou souris. Quiz : 1–4, R rejouer, Entrée suivant.",
+    "strokeGood": "Bien", "strokeDone": "Terminé", "strokeTry": "Suivez le point rouge", "freehand": "Libre", "audioUnavailable": "Voix japonaise indisponible ; romaji affiché.",
+    "correctMsg": "Exact !", "wrongMsg": "Réponse :", "exported": "Sauvegarde téléchargée.", "imported": "Progrès importés.", "importInvalid": "Fichier invalide.", "resetDone": "Progrès effacés.", "shareCopied": "Résultat copié.",
+    "canvasLabel": "Zone de tracé", "exampleSpeakLabel": "Écouter l’exemple", "speakLabel": "Prononcer le kana"
+  },
+  "de": {
+    "name": "Deutsch", "appName": "Kana-Training",
+    "pastTitle": "Versionsverlauf", "pastCurrent": "Aktuelle Version", "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen", "savePast": "Herunterladen", "pastAll": "Alle Versionen anzeigen", "pastLoading": "Wird geladen…", "pastEmpty": "Keine älteren Versionen verfügbar.", "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache", "auto": "Automatisch", "help": "Hilfe", "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.", "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden", "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.", "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.", "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.", "feedback": "Problem melden / Vorschlag / Wunsch", "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren", "checking": "Suche läuft…", "latest": "Die Version ist aktuell.", "updated": "Das Update wird beim nächsten Öffnen wirksam.", "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "tabTrace": "Schreiben", "tabChart": "Tabelle", "tabQuiz": "Quiz", "hiragana": "Hiragana", "katakana": "Katakana", "mixed": "Mix",
+    "speak": "Hören", "animate": "Striche", "guide": "Hilfe", "undo": "Zurück", "prev": "Zurück", "next": "Weiter",
+    "markPracticed": "Geübt", "markedDone": "Fertig", "groupBasic": "Basis 46", "groupVoiced": "Stimmhaft 25", "groupCombo": "Kombi 33", "groupAll": "Alle 104",
+    "practiced": "Geübt", "accuracy": "Quote", "streak": "Serie", "chartHint": "Tippen zum Hören, Doppeltippen zum Schreiben.",
+    "quizListen": "Hören → Kana", "quizRead": "Kana → Romaji", "playSound": "Abspielen", "slow": "0.7×", "showHint": "Romaji zeigen", "traceThis": "Üben",
+    "roundDone": "Runde fertig", "score": "Punkte", "bestStreak": "Beste Serie", "missedItems": "Wiederholen:", "retryMissed": "Fehler üben", "newRound": "Neue Runde", "shareResult": "Teilen",
+    "backupTitle": "Lokales JSON-Backup", "backupHint": "Fortschritt bleibt lokal. Export/Import als JSON.", "exportJson": "JSON exportieren", "importJson": "JSON importieren",
+    "resetProgress": "Zurücksetzen", "confirmReset": "Bestätigen", "cancel": "Abbrechen", "shortcutsTitle": "Tastenkürzel", "shortcutsHint": "Touch, Stift oder Maus. Quiz: 1–4, R wiederholen, Enter weiter.",
+    "strokeGood": "Gut", "strokeDone": "Striche fertig", "strokeTry": "Rotem Punkt folgen", "freehand": "Frei", "audioUnavailable": "Keine japanische Stimme verfügbar; Romaji sichtbar.",
+    "correctMsg": "Richtig!", "wrongMsg": "Antwort:", "exported": "Backup gespeichert.", "imported": "Fortschritt importiert.", "importInvalid": "Ungültige Datei.", "resetDone": "Fortschritt gelöscht.", "shareCopied": "Ergebnis kopiert.",
+    "canvasLabel": "Zeichenfeld", "exampleSpeakLabel": "Beispiel anhören", "speakLabel": "Kana aussprechen"
+  },
+  "it": {
+    "name": "Italiano", "appName": "Pratica Kana",
+    "pastTitle": "Cronologia versioni", "pastCurrent": "Versione attuale", "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri", "savePast": "Scarica", "pastAll": "Mostra tutte le versioni", "pastLoading": "Caricamento…", "pastEmpty": "Nessuna versione precedente disponibile.", "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua", "auto": "Automatica", "help": "Guida", "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.", "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline", "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.", "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.", "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.", "feedback": "Segnala problema / suggerimento / idea", "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti", "checking": "Verifica in corso…", "latest": "Hai già la versione più recente.", "updated": "L’aggiornamento sarà applicato alla prossima apertura.", "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "tabTrace": "Traccia", "tabChart": "Tabella", "tabQuiz": "Quiz", "hiragana": "Hiragana", "katakana": "Katakana", "mixed": "Misto",
+    "speak": "Ascolta", "animate": "Tratti", "guide": "Guida", "undo": "Annulla", "prev": "Prec.", "next": "Succ.",
+    "markPracticed": "Fatto", "markedDone": "Praticato", "groupBasic": "Base 46", "groupVoiced": "Sonori 25", "groupCombo": "Combo 33", "groupAll": "Tutti 104",
+    "practiced": "Praticato", "accuracy": "Precisione", "streak": "Serie", "chartHint": "Tocca per ascoltare. Doppio tocco per tracciare.",
+    "quizListen": "Ascolta → Kana", "quizRead": "Kana → Romaji", "playSound": "Riproduci", "slow": "0.7×", "showHint": "Mostra romaji", "traceThis": "Traccia",
+    "roundDone": "Round completato", "score": "Punteggio", "bestStreak": "Serie max", "missedItems": "Ripassa:", "retryMissed": "Ripassa errori", "newRound": "Nuovo round", "shareResult": "Condividi",
+    "backupTitle": "Backup locale JSON", "backupHint": "Dati solo locali. Esporta o importa JSON.", "exportJson": "Esporta JSON", "importJson": "Importa JSON",
+    "resetProgress": "Azzera dati", "confirmReset": "Conferma", "cancel": "Annulla", "shortcutsTitle": "Scorciatoie", "shortcutsHint": "Touch, penna o mouse. Quiz: 1–4, R ripeti, Invio avanti.",
+    "strokeGood": "Ottimo", "strokeDone": "Completato", "strokeTry": "Segui il punto rosso", "freehand": "Libero", "audioUnavailable": "Voce giapponese non disponibile; romaji mostrato.",
+    "correctMsg": "Esatto!", "wrongMsg": "Risposta:", "exported": "Backup salvato.", "imported": "Dati importati.", "importInvalid": "File non valido.", "resetDone": "Dati azzerati.", "shareCopied": "Risultato copiato.",
+    "canvasLabel": "Area di tracciamento", "exampleSpeakLabel": "Ascolta esempio", "speakLabel": "Pronuncia kana"
+  },
+  "ru": {
+    "name": "Русский", "appName": "Тренажёр каны",
+    "pastTitle": "История версий", "pastCurrent": "Текущая версия", "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть", "savePast": "Скачать", "pastAll": "Все версии", "pastLoading": "Загрузка…", "pastEmpty": "Нет доступных предыдущих версий.", "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык", "auto": "Автоматически", "help": "Справка", "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».", "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн", "browserUpdates": "При каждом открытии браузер проверяет обновления.", "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.", "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.", "feedback": "Сообщить о проблеме / идея / пожелание", "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления", "checking": "Проверка…", "latest": "У вас последняя версия.", "updated": "Новая версия будет доступна при следующем запуске.", "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "tabTrace": "Письмо", "tabChart": "Таблица", "tabQuiz": "Тест", "hiragana": "Хирагана", "katakana": "Катакана", "mixed": "Микс",
+    "speak": "Слушать", "animate": "Черты", "guide": "Гид", "undo": "Отмена", "prev": "Назад", "next": "Далее",
+    "markPracticed": "Готово", "markedDone": "Изучено", "groupBasic": "База 46", "groupVoiced": "Звонкие 25", "groupCombo": "Сочетания 33", "groupAll": "Все 104",
+    "practiced": "Изучено", "accuracy": "Точность", "streak": "Серия", "chartHint": "Нажмите, чтобы услышать. Двойное нажатие — письмо.",
+    "quizListen": "Аудио → Кана", "quizRead": "Кана → Ромадзи", "playSound": "Воспроизвести", "slow": "0.7×", "showHint": "Ромадзи", "traceThis": "Писать",
+    "roundDone": "Раунд завершён", "score": "Счёт", "bestStreak": "Рекорд", "missedItems": "Повторить:", "retryMissed": "Ошибки", "newRound": "Новый раунд", "shareResult": "Поделиться",
+    "backupTitle": "Локальная копия JSON", "backupHint": "Данные хранятся только на устройстве.", "exportJson": "Экспорт JSON", "importJson": "Импорт JSON",
+    "resetProgress": "Сбросить", "confirmReset": "Подтвердить", "cancel": "Отмена", "shortcutsTitle": "Клавиши", "shortcutsHint": "Касание, перо или мышь. Тест: 1–4, R повтор, Enter далее.",
+    "strokeGood": "Хорошо", "strokeDone": "Готово", "strokeTry": "От красной точки", "freehand": "Свободно", "audioUnavailable": "Японский голос недоступен; показан ромадзи.",
+    "correctMsg": "Верно!", "wrongMsg": "Ответ:", "exported": "Копия сохранена.", "imported": "Импортировано.", "importInvalid": "Неверный файл.", "resetDone": "Сброшено.", "shareCopied": "Скопировано.",
+    "canvasLabel": "Поле для письма", "exampleSpeakLabel": "Произнести пример", "speakLabel": "Произнести кану"
+  },
+  "tr": {
+    "name": "Türkçe", "appName": "Kana Pratiği",
+    "pastTitle": "Sürüm geçmişi", "pastCurrent": "Geçerli sürüm", "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç", "savePast": "İndir", "pastAll": "Tüm sürümleri göster", "pastLoading": "Yükleniyor…", "pastEmpty": "Önceki sürüm yok.", "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil", "auto": "Otomatik", "help": "Yardım", "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.", "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir", "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.", "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.", "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.", "feedback": "Sorun bildir / öneri / yeni uygulama isteği", "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle", "checking": "Kontrol ediliyor…", "latest": "Sürüm güncel.", "updated": "Güncelleme bir sonraki açılışta uygulanacak.", "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "tabTrace": "Çiz", "tabChart": "Tablo", "tabQuiz": "Test", "hiragana": "Hiragana", "katakana": "Katakana", "mixed": "Karışık",
+    "speak": "Dinle", "animate": "Çizim", "guide": "Kılavuz", "undo": "Geri", "prev": "Önceki", "next": "Sonraki",
+    "markPracticed": "Tamam", "markedDone": "Çalışıldı", "groupBasic": "Temel 46", "groupVoiced": "Sesli 25", "groupCombo": "Birleşik 33", "groupAll": "Tümü 104",
+    "practiced": "Çalışıldı", "accuracy": "Doğruluk", "streak": "Seri", "chartHint": "Dinlemek için dokunun. Çizmek için çift dokunun.",
+    "quizListen": "Dinle → Kana", "quizRead": "Kana → Romaji", "playSound": "Oynat", "slow": "0.7×", "showHint": "Romaji", "traceThis": "Çiz",
+    "roundDone": "Tur bitti", "score": "Puan", "bestStreak": "En iyi seri", "missedItems": "Tekrar:", "retryMissed": "Hataları çöz", "newRound": "Yeni tur", "shareResult": "Paylaş",
+    "backupTitle": "Yerel JSON yedek", "backupHint": "Veriler yalnızca bu cihazda tutulur.", "exportJson": "JSON dışa aktar", "importJson": "JSON içe aktar",
+    "resetProgress": "İlerlemeyi sil", "confirmReset": "Onayla", "cancel": "İptal", "shortcutsTitle": "Kısayollar", "shortcutsHint": "Dokunmatik, kalem veya fare. Test: 1–4, R tekrar, Enter ileri.",
+    "strokeGood": "İyi", "strokeDone": "Tamamlandı", "strokeTry": "Kırmızı noktayı izle", "freehand": "Serbest", "audioUnavailable": "Japonca ses yok; romaji gösteriliyor.",
+    "correctMsg": "Doğru!", "wrongMsg": "Yanıt:", "exported": "Yedek indirildi.", "imported": "İçe aktarıldı.", "importInvalid": "Geçersiz dosya.", "resetDone": "Temizlendi.", "shareCopied": "Kopyalandı.",
+    "canvasLabel": "Kana çizim alanı", "exampleSpeakLabel": "Örneği dinle", "speakLabel": "Kanayı oku"
+  },
+  "ar": {
+    "name": "العربية", "appName": "تدريب الكانا",
+    "pastTitle": "سجل الإصدارات", "pastCurrent": "الإصدار الحالي", "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح", "savePast": "تنزيل", "pastAll": "عرض كل الإصدارات", "pastLoading": "جارٍ التحميل…", "pastEmpty": "لا توجد إصدارات سابقة متاحة.", "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة", "auto": "تلقائي", "help": "المساعدة", "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.", "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال", "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.", "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.", "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.", "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية", "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها", "checking": "جارٍ التحقّق…", "latest": "لديك أحدث إصدار.", "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.", "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "tabTrace": "تتبّع", "tabChart": "الجدول", "tabQuiz": "اختبار", "hiragana": "هيراغانا", "katakana": "كاتاكانا", "mixed": "مختلط",
+    "speak": "استماع", "animate": "الخطوات", "guide": "الدليل", "undo": "تراجع", "prev": "السابق", "next": "التالي",
+    "markPracticed": "تم", "markedDone": "مُنجَز", "groupBasic": "أساسي 46", "groupVoiced": "مجهور 25", "groupCombo": "مركّب 33", "groupAll": "الكل 104",
+    "practiced": "تمت ممارسته", "accuracy": "الدقة", "streak": "متتالية", "chartHint": "اضغط للاستماع، واضغط مرتين للتتبع.",
+    "quizListen": "صوت ← كانا", "quizRead": "كانا ← روماجي", "playSound": "تشغيل", "slow": "0.7×", "showHint": "تلميح روماجي", "traceThis": "تتبّع",
+    "roundDone": "انتهت الجولة", "score": "النتيجة", "bestStreak": "أفضل سلسلة", "missedItems": "للمراجعة:", "retryMissed": "مراجعة الأخطاء", "newRound": "جولة جديدة", "shareResult": "مشاركة",
+    "backupTitle": "نسخة احتياطية JSON", "backupHint": "تُحفظ البيانات على هذا الجهاز فقط.", "exportJson": "تصدير JSON", "importJson": "استيراد JSON",
+    "resetProgress": "إعادة التعيين", "confirmReset": "تأكيد", "cancel": "إلغاء", "shortcutsTitle": "اختصارات", "shortcutsHint": "اللمس والقلم والفأرة. الاختبار: 1–4، R للإعادة، Enter للتالي.",
+    "strokeGood": "أحسنت", "strokeDone": "اكتملت الخطوات", "strokeTry": "ابدأ من النقطة الحمراء", "freehand": "حر", "audioUnavailable": "الصوت الياباني غير متوفر؛ تم عرض الروماجي.",
+    "correctMsg": "صحيح!", "wrongMsg": "الإجابة:", "exported": "تم تنزيل النسخة.", "imported": "تم الاستيراد.", "importInvalid": "ملف غير صالح.", "resetDone": "تم المسح.", "shareCopied": "تم النسخ.",
+    "canvasLabel": "لوحة رسم الكانا", "exampleSpeakLabel": "سماع المثال", "speakLabel": "نطق الكانا"
+  },
+  "hi": {
+    "name": "हिन्दी", "appName": "काना अभ्यास",
+    "pastTitle": "संस्करण इतिहास", "pastCurrent": "मौजूदा संस्करण", "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें", "savePast": "डाउनलोड करें", "pastAll": "सभी संस्करण दिखाएँ", "pastLoading": "लोड हो रहा है…", "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।", "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा", "auto": "स्वचालित", "help": "सहायता", "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।", "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें", "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।", "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।", "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।", "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध", "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें", "checking": "जाँच जारी है…", "latest": "आपके पास नवीनतम संस्करण है।", "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।", "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "tabTrace": "लिखें", "tabChart": "तालिका", "tabQuiz": "क्विज़", "hiragana": "हिरागाना", "katakana": "काताकाना", "mixed": "मिश्रित",
+    "speak": "सुनें", "animate": "क्रम", "guide": "गाइड", "undo": "वापस", "prev": "पिछला", "next": "अगला",
+    "markPracticed": "पूर्ण", "markedDone": "अभ्यस्त", "groupBasic": "मूल 46", "groupVoiced": "घोष 25", "groupCombo": "संयुक्त 33", "groupAll": "सभी 104",
+    "practiced": "अभ्यास किया", "accuracy": "सटीकता", "streak": "क्रम", "chartHint": "सुनने के लिए टैप करें। लिखने के लिए डबल टैप करें।",
+    "quizListen": "सुनें → काना", "quizRead": "काना → रोमाजी", "playSound": "चलाएँ", "slow": "0.7×", "showHint": "रोमाजी संकेत", "traceThis": "लिखें",
+    "roundDone": "दौर पूरा", "score": "स्कोर", "bestStreak": "सर्वश्रेष्ठ", "missedItems": "दोहराएँ:", "retryMissed": "गलतियाँ दोहराएँ", "newRound": "नया दौर", "shareResult": "साझा करें",
+    "backupTitle": "स्थानीय JSON बैकअप", "backupHint": "डेटा केवल इस डिवाइस पर रहता है।", "exportJson": "JSON निर्यात", "importJson": "JSON आयात",
+    "resetProgress": "रीसेट करें", "confirmReset": "पुष्टि करें", "cancel": "रद्द करें", "shortcutsTitle": "शॉर्टकट", "shortcutsHint": "टच, पेन या माउस। क्विज़: 1–4, R दोहराएँ, Enter अगला।",
+    "strokeGood": "बढ़िया", "strokeDone": "पूर्ण", "strokeTry": "लाल बिंदु से लिखें", "freehand": "मुक्त", "audioUnavailable": "जापानी आवाज़ नहीं मिली; रोमाजी दिख रहा है।",
+    "correctMsg": "सही!", "wrongMsg": "उत्तर:", "exported": "बैकअप सहेजा गया।", "imported": "आयात पूरा।", "importInvalid": "अमान्य फ़ाइल।", "resetDone": "साफ़ किया गया।", "shareCopied": "कॉपी हुआ।",
+    "canvasLabel": "काना लेखन पैड", "exampleSpeakLabel": "उदाहरण सुनें", "speakLabel": "काना उच्चारण"
+  },
+  "bn": {
+    "name": "বাংলা", "appName": "কানা অনুশীলন",
+    "pastTitle": "সংস্করণের ইতিহাস", "pastCurrent": "বর্তমান সংস্করণ", "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন", "savePast": "ডাউনলোড", "pastAll": "সব সংস্করণ দেখুন", "pastLoading": "লোড হচ্ছে…", "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।", "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা", "auto": "স্বয়ংক্রিয়", "help": "সহায়তা", "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।", "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন", "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।", "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।", "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।", "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ", "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন", "checking": "যাচাই চলছে…", "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।", "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।", "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "tabTrace": "লিখুন", "tabChart": "ছক", "tabQuiz": "কুইজ", "hiragana": "হিরাগানা", "katakana": "কাতাকানা", "mixed": "মিশ্র",
+    "speak": "শুনুন", "animate": "ক্রম", "guide": "গাইড", "undo": "পূর্বাবস্থা", "prev": "আগের", "next": "পরের",
+    "markPracticed": "সম্পন্ন", "markedDone": "শেখা", "groupBasic": "মূল 46", "groupVoiced": "ঘোষ 25", "groupCombo": "যুক্ত 33", "groupAll": "সব 104",
+    "practiced": "অনুশীলন", "accuracy": "সঠিকতা", "streak": "ধারা", "chartHint": "শুনতে ট্যাপ করুন, লিখতে ডাবল ট্যাপ করুন।",
+    "quizListen": "শুনুন → কানা", "quizRead": "কানা → রোমাজি", "playSound": "চালান", "slow": "0.7×", "showHint": "রোমাজি", "traceThis": "লিখুন",
+    "roundDone": "পর্ব শেষ", "score": "স্কোর", "bestStreak": "সেরা ধারা", "missedItems": "পুনরায়:", "retryMissed": "ভুলগুলো", "newRound": "নতুন পর্ব", "shareResult": "শেয়ার",
+    "backupTitle": "স্থানীয় JSON ব্যাকআপ", "backupHint": "ডেটা কেবল এই ডিভাইসে থাকে।", "exportJson": "JSON রপ্তানি", "importJson": "JSON আমদানি",
+    "resetProgress": "রিসেট", "confirmReset": "নিশ্চিত", "cancel": "বাতিল", "shortcutsTitle": "শর্টকাট", "shortcutsHint": "টাচ, পেন বা মাউস। কুইজ: 1–4, R শুনুন, Enter পরের।",
+    "strokeGood": "ভালো", "strokeDone": "সম্পন্ন", "strokeTry": "লাল বিন্দু অনুসরণ করুন", "freehand": "মুক্ত", "audioUnavailable": "জাপানি কণ্ঠ নেই; রোমাজি দেখানো হচ্ছে।",
+    "correctMsg": "সঠিক!", "wrongMsg": "উত্তর:", "exported": "ব্যাকআপ সংরক্ষিত।", "imported": "আমদানি সম্পন্ন।", "importInvalid": "ভুল ফাইল।", "resetDone": "মুছে ফেলা হয়েছে।", "shareCopied": "কপি হয়েছে।",
+    "canvasLabel": "কানা লেখার ক্ষেত্র", "exampleSpeakLabel": "উদাহরণ শুনুন", "speakLabel": "কানা উচ্চারণ"
+  },
+  "id": {
+    "name": "Bahasa Indonesia", "appName": "Latihan Kana",
+    "pastTitle": "Riwayat versi", "pastCurrent": "Versi saat ini", "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka", "savePast": "Unduh", "pastAll": "Tampilkan semua versi", "pastLoading": "Memuat…", "pastEmpty": "Belum ada versi sebelumnya.", "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa", "auto": "Otomatis", "help": "Bantuan", "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.", "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline", "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.", "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.", "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.", "feedback": "Laporkan masalah / saran / ide aplikasi", "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan", "checking": "Memeriksa…", "latest": "Versi sudah terbaru.", "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.", "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "tabTrace": "Tulis", "tabChart": "Tabel", "tabQuiz": "Kuis", "hiragana": "Hiragana", "katakana": "Katakana", "mixed": "Campur",
+    "speak": "Dengar", "animate": "Goresan", "guide": "Panduan", "undo": "Urung", "prev": "Sblm", "next": "Lanjut",
+    "markPracticed": "Selesai", "markedDone": "Dilatih", "groupBasic": "Dasar 46", "groupVoiced": "Bersuara 25", "groupCombo": "Gabungan 33", "groupAll": "Semua 104",
+    "practiced": "Dilatih", "accuracy": "Akurasi", "streak": "Beruntun", "chartHint": "Ketuk untuk mendengar. Ketuk dua kali untuk menulis.",
+    "quizListen": "Dengar → Kana", "quizRead": "Kana → Romaji", "playSound": "Putar", "slow": "0.7×", "showHint": "Romaji", "traceThis": "Tulis",
+    "roundDone": "Ronde selesai", "score": "Skor", "bestStreak": "Rekor", "missedItems": "Ulangi:", "retryMissed": "Ulang salah", "newRound": "Ronde baru", "shareResult": "Bagikan",
+    "backupTitle": "Cadangan JSON lokal", "backupHint": "Semua data hanya disimpan di perangkat ini.", "exportJson": "Ekspor JSON", "importJson": "Impor JSON",
+    "resetProgress": "Reset data", "confirmReset": "Konfirmasi", "cancel": "Batal", "shortcutsTitle": "Pintasan", "shortcutsHint": "Sentuh, pena, atau tetikus. Kuis: 1–4, R ulang, Enter lanjut.",
+    "strokeGood": "Bagus", "strokeDone": "Selesai", "strokeTry": "Ikuti titik merah", "freehand": "Bebas", "audioUnavailable": "Suara Jepang tidak tersedia; romaji ditampilkan.",
+    "correctMsg": "Benar!", "wrongMsg": "Jawaban:", "exported": "Cadangan diunduh.", "imported": "Diimpor.", "importInvalid": "File tidak valid.", "resetDone": "Dibersihkan.", "shareCopied": "Disalin.",
+    "canvasLabel": "Bidang tulis kana", "exampleSpeakLabel": "Dengar contoh", "speakLabel": "Ucapkan kana"
+  },
+  "vi": {
+    "name": "Tiếng Việt", "appName": "Luyện Kana",
+    "pastTitle": "Lịch sử phiên bản", "pastCurrent": "Phiên bản hiện tại", "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở", "savePast": "Tải xuống", "pastAll": "Hiện tất cả phiên bản", "pastLoading": "Đang tải…", "pastEmpty": "Chưa có phiên bản cũ.", "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ", "auto": "Tự động", "help": "Hướng dẫn", "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.", "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến", "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.", "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.", "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.", "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng", "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật", "checking": "Đang kiểm tra…", "latest": "Bạn đang dùng phiên bản mới nhất.", "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.", "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "tabTrace": "Tập viết", "tabChart": "Bảng chữ", "tabQuiz": "Trắc nghiệm", "hiragana": "Hiragana", "katakana": "Katakana", "mixed": "Trộn",
+    "speak": "Nghe", "animate": "Nét viết", "guide": "Mẫu", "undo": "Hoàn tác", "prev": "Trước", "next": "Tiếp",
+    "markPracticed": "Xong", "markedDone": "Đã luyện", "groupBasic": "Cơ bản 46", "groupVoiced": "Âm đục 25", "groupCombo": "Âm ghép 33", "groupAll": "Tất cả 104",
+    "practiced": "Đã luyện", "accuracy": "Chính xác", "streak": "Chuỗi", "chartHint": "Chạm để nghe. Chạm đúp để tập viết.",
+    "quizListen": "Nghe → Kana", "quizRead": "Kana → Romaji", "playSound": "Phát âm", "slow": "0.7×", "showHint": "Romaji", "traceThis": "Viết",
+    "roundDone": "Hoàn thành", "score": "Điểm", "bestStreak": "Kỷ lục", "missedItems": "Cần ôn:", "retryMissed": "Ôn câu sai", "newRound": "Vòng mới", "shareResult": "Chia sẻ",
+    "backupTitle": "Sao lưu JSON cục bộ", "backupHint": "Dữ liệu chỉ lưu trên thiết bị này.", "exportJson": "Xuất JSON", "importJson": "Nhập JSON",
+    "resetProgress": "Đặt lại", "confirmReset": "Xác nhận", "cancel": "Hủy", "shortcutsTitle": "Phím tắt", "shortcutsHint": "Cảm ứng, bút hoặc chuột. Trắc nghiệm: 1–4, R nghe lại, Enter tiếp.",
+    "strokeGood": "Tốt lắm", "strokeDone": "Đủ nét", "strokeTry": "Theo chấm đỏ", "freehand": "Tự do", "audioUnavailable": "Không có giọng Nhật; đang hiện romaji.",
+    "correctMsg": "Chính xác!", "wrongMsg": "Đáp án:", "exported": "Đã tải bản sao lưu.", "imported": "Đã nhập.", "importInvalid": "Tệp không hợp lệ.", "resetDone": "Đã xóa.", "shareCopied": "Đã sao chép.",
+    "canvasLabel": "Ô tập viết kana", "exampleSpeakLabel": "Nghe ví dụ", "speakLabel": "Đọc kana"
+  },
+  "th": {
+    "name": "ไทย", "appName": "ฝึกเขียนคานะ",
+    "pastTitle": "ประวัติเวอร์ชัน", "pastCurrent": "เวอร์ชันปัจจุบัน", "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด", "savePast": "ดาวน์โหลด", "pastAll": "แสดงทุกเวอร์ชัน", "pastLoading": "กำลังโหลด…", "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้", "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา", "auto": "อัตโนมัติ", "help": "วิธีใช้", "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม", "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์", "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด", "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต", "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย", "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่", "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต", "checking": "กำลังตรวจสอบ…", "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว", "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป", "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "tabTrace": "คัดลายมือ", "tabChart": "ตาราง", "tabQuiz": "แบบทดสอบ", "hiragana": "ฮิรางานะ", "katakana": "คาตาคานะ", "mixed": "ผสม",
+    "speak": "ฟัง", "animate": "ลำดับขีด", "guide": "เส้นนำ", "undo": "ย้อนกลับ", "prev": "ก่อนหน้า", "next": "ถัดไป",
+    "markPracticed": "เสร็จ", "markedDone": "ฝึกแล้ว", "groupBasic": "พื้นฐาน 46", "groupVoiced": "เสียงก้อง 25", "groupCombo": "ผสม 33", "groupAll": "ทั้งหมด 104",
+    "practiced": "ฝึกแล้ว", "accuracy": "ความแม่นยำ", "streak": "ต่อเนื่อง", "chartHint": "แตะเพื่อฟัง แตะสองครั้งเพื่อฝึกเขียน",
+    "quizListen": "ฟัง → คานะ", "quizRead": "คานะ → โรมาจิ", "playSound": "เล่นเสียง", "slow": "0.7×", "showHint": "ดูโรมาจิ", "traceThis": "เขียน",
+    "roundDone": "จบรอบ", "score": "คะแนน", "bestStreak": "สถิติ", "missedItems": "ทบทวน:", "retryMissed": "ทบทวนข้อผิด", "newRound": "รอบใหม่", "shareResult": "แชร์",
+    "backupTitle": "สำรองข้อมูล JSON", "backupHint": "ข้อมูลเก็บไว้ในอุปกรณ์นี้เท่านั้น", "exportJson": "ส่งออก JSON", "importJson": "นำเข้า JSON",
+    "resetProgress": "รีเซ็ต", "confirmReset": "ยืนยัน", "cancel": "ยกเลิก", "shortcutsTitle": "ทางลัด", "shortcutsHint": "สัมผัส ปากกา หรือเมาส์ แบบทดสอบ: 1–4, R ฟังซ้ำ, Enter ถัดไป",
+    "strokeGood": "ดีมาก", "strokeDone": "ครบขีด", "strokeTry": "เริ่มที่จุดแดง", "freehand": "อิสระ", "audioUnavailable": "ไม่มีเสียงญี่ปุ่น แสดงโรมาจิแทน",
+    "correctMsg": "ถูกต้อง!", "wrongMsg": "คำตอบ:", "exported": "ดาวน์โหลดแล้ว", "imported": "นำเข้าแล้ว", "importInvalid": "ไฟล์ไม่ถูกต้อง", "resetDone": "ล้างแล้ว", "shareCopied": "คัดลอกแล้ว",
+    "canvasLabel": "พื้นที่คัดคานะ", "exampleSpeakLabel": "ฟังตัวอย่าง", "speakLabel": "ออกเสียงคานะ"
+  }
+};
+Object.assign(messages, extraLocales);
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Kana Drill — pure frontend Hiragana/Katakana chart, stroke-order tracing, Web Speech, and quiz.
+// Only getItem/setItem/removeItem storage calls are used so archived builds stay isolated.
+const el = id => document.getElementById(id);
+const STORAGE_LANG = 'kana-drill.language';
+const STORAGE_STATE = 'kana-drill.state.v1';
+const ROUND_SIZE = 10;
+
+const toast = el('toast');
+let toastTimer = 0;
+function showToast(msg, ms = 1800) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.textContent = String(msg ?? '');
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, ms);
+}
+
+// Safe key-value storage helpers (isolated per archived build)
+function readStorage(key) {
+  try { return localStorage.getItem('archive:kana-drill:v001:' + key); } catch { return null; }
+}
+function writeStorage(key, val) {
+  try { localStorage.setItem('archive:kana-drill:v001:' + key, val); } catch {}
+}
+function removeStorage(key) {
+  try { localStorage.removeItem('archive:kana-drill:v001:' + key); } catch {}
+}
+
+// Language setup
+let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+if (!langChoice) langChoice = matchLanguage(readStorage(STORAGE_LANG));
+const languageSelect = el('language');
+languageSelect.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) languageSelect.add(new Option(text.name, code));
+
+function currentLang() {
+  return langChoice || detectLanguage(navigator.languages, navigator.language);
+}
+function tr(key) {
+  const t = messages[currentLang()] || messages.en;
+  return t[key] ?? messages.en[key] ?? key;
+}
+
+// Persistent state with strict validation & corrupt-storage self-healing
+function defaultState() {
+  return {
+    v: 1,
+    script: 'h',
+    group: 'basic',
+    chartGroup: 'basic',
+    kanaId: 'a',
+    guide: true,
+    practiced: {},
+    stats: {}, // id -> { a: attempts, c: correct }
+    bestStreak: 0,
+    totalA: 0,
+    totalC: 0
+  };
+}
+
+function sanitizeState(raw) {
+  const base = defaultState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+  if (raw.script === 'h' || raw.script === 'k') base.script = raw.script;
+  if (['basic', 'voiced', 'combo'].includes(raw.group)) base.group = raw.group;
+  if (['basic', 'voiced', 'combo'].includes(raw.chartGroup)) base.chartGroup = raw.chartGroup;
+  if (typeof raw.kanaId === 'string' && KANA_BY_ID[raw.kanaId]) base.kanaId = raw.kanaId;
+  if (typeof raw.guide === 'boolean') base.guide = raw.guide;
+  if (raw.practiced && typeof raw.practiced === 'object' && !Array.isArray(raw.practiced)) {
+    for (const k of Object.keys(raw.practiced)) {
+      if (KANA_BY_ID[k] && raw.practiced[k]) base.practiced[k] = 1;
+    }
+  }
+  if (raw.stats && typeof raw.stats === 'object' && !Array.isArray(raw.stats)) {
+    for (const [k, v] of Object.entries(raw.stats)) {
+      if (KANA_BY_ID[k] && v && typeof v === 'object') {
+        const a = Math.max(0, Math.min(100000, Math.floor(Number(v.a) || 0)));
+        const c = Math.max(0, Math.min(a, Math.floor(Number(v.c) || 0)));
+        if (a > 0) base.stats[k] = { a, c };
+      }
+    }
+  }
+  base.bestStreak = Math.max(0, Math.min(100000, Math.floor(Number(raw.bestStreak) || 0)));
+  base.totalA = Math.max(0, Math.min(1000000, Math.floor(Number(raw.totalA) || 0)));
+  base.totalC = Math.max(0, Math.min(base.totalA, Math.floor(Number(raw.totalC) || 0)));
+  return base;
+}
+
+let state = (() => {
+  const txt = readStorage(STORAGE_STATE);
+  if (!txt) return defaultState();
+  try { return sanitizeState(JSON.parse(txt)); } catch { return defaultState(); }
+})();
+
+function saveState() {
+  writeStorage(STORAGE_STATE, JSON.stringify(state));
+}
+
+// Runtime view & quiz state
+let activeMode = 'trace'; // 'trace' | 'chart' | 'quiz'
+let userStrokes = [];     // array of arrays of [x,y] in [0..100] canvas space
+let drawing = false;
+let currentPoints = [];
+let matchedCount = 0;
+let animRaf = 0;
+let statusTimer = 0;
+let jaVoice = null;
+let voicesChecked = false;
+let speechAvailable = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+
+const quiz = {
+  type: 'listen',   // 'listen' | 'read'
+  script: 'h',      // 'h' | 'k' | 'm'
+  scope: 'basic',   // 'basic' | 'voiced' | 'combo' | 'all'
+  pool: [],
+  idx: 0,
+  answered: false,
+  correct: 0,
+  streak: 0,
+  roundBest: 0,
+  missed: [],
+  current: null,
+  currentScript: 'h',
+  hintShown: false,
+  inRound: false,
+  summary: false
+};
+
+// Expose guard for site.js manual updates
+window.canSafelyReload = () => !(activeMode === 'quiz' && quiz.inRound && !quiz.summary && quiz.idx > 0);
+
+// === Web Speech (ja-JP) ===
+function detectJapaneseVoice() {
+  if (!speechAvailable) return;
+  try {
+    const list = window.speechSynthesis.getVoices() || [];
+    if (list.length > 0) voicesChecked = true;
+    jaVoice = list.find(v => /^ja[-_]JP$/i.test(v.lang)) ||
+              list.find(v => /^ja/i.test(v.lang)) || null;
+  } catch {
+    speechAvailable = false;
+  }
+  updateAudioNotices();
+}
+
+function updateAudioNotices() {
+  const noVoice = !speechAvailable || (voicesChecked && !jaVoice);
+  const note = el('audioNotice');
+  if (note) {
+    note.hidden = !noVoice;
+    note.textContent = noVoice ? tr('audioUnavailable') : '';
+  }
+  const qNote = el('quizFallbackNote');
+  if (qNote) {
+    const show = activeMode === 'quiz' && quiz.type === 'listen' && !quiz.summary && noVoice;
+    qNote.hidden = !show;
+    qNote.textContent = show ? tr('audioUnavailable') : '';
+  }
+  if (noVoice && activeMode === 'quiz' && quiz.type === 'listen' && quiz.current && !quiz.summary) {
+    quiz.hintShown = true;
+    el('quizHintText').hidden = false;
+    el('quizHintText').textContent = quiz.current.r;
+  }
+}
+
+function speakJapanese(text, rate = 0.92) {
+  if (!speechAvailable) {
+    updateAudioNotices();
+    return false;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    u.rate = rate;
+    if (jaVoice) u.voice = jaVoice;
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+if (speechAvailable) {
+  detectJapaneseVoice();
+  try {
+    if ('onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.addEventListener('voiceschanged', detectJapaneseVoice);
+    }
+  } catch {}
+}
+
+// === Translation ===
+function applyTranslations() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appName;
+  const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (appleMeta) appleMeta.setAttribute('content', t.appName);
+
+  languageSelect.options[0].textContent = t.auto;
+  languageSelect.value = langChoice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  el('drawCanvas').setAttribute('aria-label', t.canvasLabel);
+  el('btnSpeakExample').setAttribute('aria-label', t.exampleSpeakLabel);
+  el('btnSpeak').setAttribute('aria-label', t.speakLabel);
+  el('version').textContent = (typeof RELEASE === 'string' ? RELEASE : 'v001') + ' · Beta';
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key]) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const params = new URLSearchParams({
+      app: 'kana-drill',
+      v: typeof RELEASE === 'string' ? RELEASE : '',
+      lang: code
+    });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+
+  renderTraceHeader();
+  renderTracePicker();
+  renderChart();
+  renderQuizState();
+  updateAudioNotices();
+}
+
+languageSelect.onchange = () => {
+  langChoice = matchLanguage(languageSelect.value);
+  if (langChoice) writeStorage(STORAGE_LANG, langChoice);
+  else removeStorage(STORAGE_LANG);
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  applyTranslations();
+};
+window.addEventListener('languagechange', () => { if (!langChoice) applyTranslations(); });
+
+// === Mode switching ===
+function setMode(mode) {
+  activeMode = mode;
+  stopAnimation();
+  const map = { trace: ['tabTrace', 'viewTrace'], chart: ['tabChart', 'viewChart'], quiz: ['tabQuiz', 'viewQuiz'] };
+  for (const [m, [tabId, viewId]] of Object.entries(map)) {
+    const on = m === mode;
+    el(tabId).setAttribute('aria-selected', on ? 'true' : 'false');
+    el(viewId).hidden = !on;
+  }
+  if (mode === 'trace') {
+    resizeCanvas();
+    renderGuide();
+    redrawCanvas();
+  } else if (mode === 'chart') {
+    renderChart();
+  } else if (mode === 'quiz') {
+    if (!quiz.inRound && !quiz.summary) startQuizRound();
+    else renderQuizState();
+  }
+  updateAudioNotices();
+}
+
+el('tabTrace').onclick = () => setMode('trace');
+el('tabChart').onclick = () => setMode('chart');
+el('tabQuiz').onclick = () => setMode('quiz');
+
+// === Trace View ===
+function currentKana() {
+  return KANA_BY_ID[state.kanaId] || KANA_DATA[0];
+}
+function activeStrokes() {
+  return getKanaStrokes(currentKana(), state.script);
+}
+function groupItems(group) {
+  if (group === 'all') return KANA_DATA;
+  return KANA_DATA.filter(k => k.group === group);
+}
+function practicedCount() {
+  return Object.keys(state.practiced).length;
+}
+function totalAccuracyText() {
+  if (!state.totalA) return '—';
+  return Math.round((state.totalC / state.totalA) * 100) + '%';
+}
+
+function showTraceStatus(text) {
+  const box = el('traceStatus');
+  if (!box) return;
+  clearTimeout(statusTimer);
+  box.textContent = text;
+  box.classList.add('show');
+  statusTimer = setTimeout(() => box.classList.remove('show'), 1400);
+}
+
+function renderTraceHeader() {
+  const item = currentKana();
+  const isH = state.script === 'h';
+  const mainChar = isH ? item.h : item.k;
+  const pairChar = isH ? item.k : item.h;
+  const strokes = activeStrokes();
+
+  el('traceMainGlyph').textContent = mainChar;
+  el('tracePairGlyph').textContent = pairChar;
+  el('traceRomaji').textContent = item.r;
+  const shownIdx = Math.min(strokes.length, matchedCount + (matchedCount < strokes.length ? 1 : 0));
+  el('traceStrokeCount').textContent = strokes.length
+    ? (state.guide ? `${shownIdx} / ${strokes.length}` : `${strokes.length}`)
+    : '—';
+
+  el('traceExample').textContent = `${item.ex} · ${item.exR}`;
+  const lang = currentLang();
+  el('traceExampleGloss').textContent = (lang === 'zh-TW' || lang === 'zh-CN') ? item.exZh : item.exEn;
+
+  el('scriptH').classList.toggle('active', isH);
+  el('scriptH').setAttribute('aria-pressed', isH ? 'true' : 'false');
+  el('scriptK').classList.toggle('active', !isH);
+  el('scriptK').setAttribute('aria-pressed', !isH ? 'true' : 'false');
+
+  el('btnGuide').setAttribute('aria-pressed', state.guide ? 'true' : 'false');
+  el('btnGuide').querySelector('span').textContent = state.guide ? tr('guide') : tr('freehand');
+
+  const done = Boolean(state.practiced[item.id]);
+  el('btnMarkDone').setAttribute('aria-pressed', done ? 'true' : 'false');
+  el('markDoneLabel').textContent = done ? tr('markedDone') : tr('markPracticed');
+
+  el('guideWatermark').textContent = mainChar;
+  el('guideWatermark').setAttribute('font-size', mainChar.length > 1 ? '48' : '82');
+  el('guideWatermark').style.display = state.guide ? '' : 'none';
+
+  const count = practicedCount();
+  el('traceProgressVal').textContent = `${count} / ${KANA_DATA.length}`;
+  el('traceProgressBar').style.width = `${Math.round((count / KANA_DATA.length) * 100)}%`;
+
+  renderGuide();
+}
+
+function pointsToPath(pts) {
+  if (!pts.length) return '';
+  if (pts.length === 1) return `M ${pts[0][0]} ${pts[0][1]}`;
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = ((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1);
+    const my = ((pts[i][1] + pts[i + 1][1]) / 2).toFixed(1);
+    d += ` Q ${pts[i][0]} ${pts[i][1]} ${mx} ${my}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L ${last[0]} ${last[1]}`;
+  return d;
+}
+
+function svgEl(tag, attrs) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function renderGuide() {
+  const g = el('guidePaths');
+  g.textContent = '';
+  if (!state.guide) return;
+  const strokes = activeStrokes();
+  strokes.forEach((pts, i) => {
+    const isNext = i === matchedCount;
+    const isDone = i < matchedCount;
+    const path = svgEl('path', {
+      d: pointsToPath(pts),
+      fill: 'none',
+      stroke: isNext ? '#a84232' : isDone ? '#2e6b4e' : '#b7b0a2',
+      'stroke-width': isNext ? 2.4 : 1.4,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'stroke-dasharray': isNext ? '3.5 3' : isDone ? 'none' : '1.5 2.5',
+      opacity: isDone ? 0.35 : isNext ? 0.92 : 0.55
+    });
+    g.appendChild(path);
+
+    if (isNext || !isDone) {
+      const [sx, sy] = pts[0];
+      g.appendChild(svgEl('circle', {
+        cx: sx, cy: sy, r: isNext ? 4.2 : 3.2,
+        fill: isNext ? '#a84232' : '#8d8678',
+        opacity: isNext ? 0.96 : 0.72
+      }));
+      const txt = svgEl('text', {
+        x: sx, y: sy + 0.4,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+        fill: '#ffffff',
+        'font-size': isNext ? 4.8 : 3.8,
+        'font-weight': 700
+      });
+      txt.textContent = String(i + 1);
+      g.appendChild(txt);
+    }
+  });
+}
+
+function stopAnimation() {
+  if (animRaf) {
+    cancelAnimationFrame(animRaf);
+    animRaf = 0;
+  }
+  const layer = el('animLayer');
+  if (layer) layer.textContent = '';
+}
+
+function animateStrokes() {
+  stopAnimation();
+  const strokes = activeStrokes();
+  if (!strokes.length) return;
+  const layer = el('animLayer');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const paths = strokes.map(pts => {
+    const p = svgEl('path', {
+      d: pointsToPath(pts),
+      fill: 'none',
+      stroke: '#2c4a6e',
+      'stroke-width': 5.2,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      opacity: 0.9
+    });
+    layer.appendChild(p);
+    return p;
+  });
+
+  if (reduce) {
+    setTimeout(() => { if (layer) layer.textContent = ''; }, 900);
+    return;
+  }
+
+  const lengths = paths.map(p => {
+    try { return Math.max(1, p.getTotalLength()); } catch { return 100; }
+  });
+  paths.forEach((p, i) => {
+    p.style.strokeDasharray = `${lengths[i]}`;
+    p.style.strokeDashoffset = `${lengths[i]}`;
+  });
+
+  let idx = 0;
+  let start = 0;
+  const perStroke = 520;
+  function step(now) {
+    if (!start) start = now;
+    const elapsed = now - start;
+    const ratio = Math.min(1, elapsed / perStroke);
+    paths[idx].style.strokeDashoffset = String(lengths[idx] * (1 - ratio));
+    if (ratio >= 1) {
+      idx++;
+      start = now;
+      if (idx >= paths.length) {
+        animRaf = 0;
+        setTimeout(() => { if (!animRaf && layer) layer.textContent = ''; }, 500);
+        return;
+      }
+    }
+    animRaf = requestAnimationFrame(step);
+  }
+  animRaf = requestAnimationFrame(step);
+}
+
+// === Canvas Drawing ===
+const canvas = el('drawCanvas');
+const ctx = canvas.getContext('2d');
+let logicalSize = 320;
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  logicalSize = Math.round(rect.width);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(logicalSize * dpr);
+  canvas.height = Math.round(logicalSize * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  redrawCanvas();
+}
+
+function redrawCanvas() {
+  ctx.clearRect(0, 0, logicalSize, logicalSize);
+  const scale = logicalSize / 100;
+  ctx.strokeStyle = '#252b27';
+  ctx.lineWidth = Math.max(5.5, logicalSize * 0.032);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const drawOne = pts => {
+    if (!pts.length) return;
+    ctx.beginPath();
+    if (pts.length === 1) {
+      ctx.arc(pts[0][0] * scale, pts[0][1] * scale, ctx.lineWidth * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = '#252b27';
+      ctx.fill();
+      return;
+    }
+    ctx.moveTo(pts[0][0] * scale, pts[0][1] * scale);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = ((pts[i][0] + pts[i + 1][0]) / 2) * scale;
+      const my = ((pts[i][1] + pts[i + 1][1]) / 2) * scale;
+      ctx.quadraticCurveTo(pts[i][0] * scale, pts[i][1] * scale, mx, my);
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last[0] * scale, last[1] * scale);
+    ctx.stroke();
+  };
+
+  for (const s of userStrokes) drawOne(s);
+  if (currentPoints.length) drawOne(currentPoints);
+}
+
+function canvasPoint(ev) {
+  const rect = canvas.getBoundingClientRect();
+  return [
+    +(((ev.clientX - rect.left) / rect.width) * 100).toFixed(1),
+    +(((ev.clientY - rect.top) / rect.height) * 100).toFixed(1)
+  ];
+}
+
+function checkStrokeAgainstGuide(pts) {
+  const strokes = activeStrokes();
+  if (!state.guide || matchedCount >= strokes.length || pts.length < 2) return;
+  const mapPt = ([x, y]) => [(x - 50) * 0.84 + 50, (y - 50) * 0.84 + 51];
+  const expected = strokes[matchedCount];
+  const s0 = mapPt(expected[0]);
+  const sEnd = mapPt(expected[expected.length - 1]);
+  const distStart = Math.hypot(pts[0][0] - s0[0], pts[0][1] - s0[1]);
+  const distEnd = Math.hypot(
+    pts[pts.length - 1][0] - sEnd[0],
+    pts[pts.length - 1][1] - sEnd[1]
+  );
+  if (distStart <= 34 && distEnd <= 40) {
+    matchedCount++;
+    if (matchedCount >= strokes.length) {
+      state.practiced[state.kanaId] = 1;
+      saveState();
+      showTraceStatus(tr('strokeDone'));
+      renderTracePicker();
+    } else {
+      showTraceStatus(tr('strokeGood'));
+    }
+    renderTraceHeader();
+  } else {
+    showTraceStatus(tr('strokeTry'));
+  }
+}
+
+canvas.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+  stopAnimation();
+  drawing = true;
+  try { canvas.setPointerCapture(ev.pointerId); } catch {}
+  currentPoints = [canvasPoint(ev)];
+  redrawCanvas();
+});
+canvas.addEventListener('pointermove', ev => {
+  if (!drawing) return;
+  currentPoints.push(canvasPoint(ev));
+  redrawCanvas();
+});
+function finishStroke() {
+  if (!drawing) return;
+  drawing = false;
+  if (currentPoints.length) {
+    const stroke = currentPoints.slice();
+    userStrokes.push(stroke);
+    currentPoints = [];
+    redrawCanvas();
+    checkStrokeAgainstGuide(stroke);
+  }
+}
+canvas.addEventListener('pointerup', finishStroke);
+canvas.addEventListener('pointercancel', finishStroke);
+window.addEventListener('resize', () => { if (activeMode === 'trace') resizeCanvas(); });
+
+function clearCanvas() {
+  stopAnimation();
+  userStrokes = [];
+  currentPoints = [];
+  matchedCount = 0;
+  redrawCanvas();
+  renderTraceHeader();
+}
+
+function selectKana(id, opts = {}) {
+  const item = KANA_BY_ID[id];
+  if (!item) return;
+  state.kanaId = item.id;
+  state.group = item.group;
+  saveState();
+  clearCanvas();
+  renderTracePicker();
+  if (opts.speak) speakJapanese(state.script === 'h' ? item.h : item.k);
+}
+
+function renderTracePicker() {
+  for (const [grp, btnId] of [['basic', 'grpBasic'], ['voiced', 'grpVoiced'], ['combo', 'grpCombo']]) {
+    const on = state.group === grp;
+    el(btnId).classList.toggle('active', on);
+    el(btnId).setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  const activeItem = currentKana();
+  const rows = KANA_ROWS[state.group] || KANA_ROWS.basic;
+  const activeRow = activeItem.group === state.group ? activeItem.row : rows[0];
+
+  const rowPicker = el('rowPicker');
+  rowPicker.textContent = '';
+  for (const r of rows) {
+    const first = KANA_DATA.find(k => k.group === state.group && k.row === r);
+    if (!first) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'row-btn' + (r === activeRow ? ' active' : '');
+    btn.textContent = state.script === 'h' ? first.h : first.k;
+    btn.setAttribute('aria-label', `${first.r} row`);
+    btn.onclick = () => selectKana(first.id, { speak: true });
+    rowPicker.appendChild(btn);
+  }
+
+  const strip = el('rowKanaPicker');
+  strip.textContent = '';
+  const items = KANA_DATA.filter(k => k.group === state.group && k.row === activeRow);
+  for (const item of items) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'kana-chip' + (item.id === state.kanaId ? ' active' : '') + (state.practiced[item.id] ? ' done' : '');
+    const g = document.createElement('span');
+    g.className = 'g';
+    g.textContent = state.script === 'h' ? item.h : item.k;
+    const rm = document.createElement('span');
+    rm.className = 'rm';
+    rm.textContent = item.r;
+    btn.append(g, rm);
+    btn.onclick = () => selectKana(item.id, { speak: true });
+    strip.appendChild(btn);
+  }
+}
+
+// Trace button bindings
+el('scriptH').onclick = () => { state.script = 'h'; saveState(); clearCanvas(); renderTracePicker(); };
+el('scriptK').onclick = () => { state.script = 'k'; saveState(); clearCanvas(); renderTracePicker(); };
+el('btnSpeak').onclick = () => speakJapanese(state.script === 'h' ? currentKana().h : currentKana().k);
+el('btnSpeakExample').onclick = () => speakJapanese(currentKana().ex, 0.85);
+el('btnAnimate').onclick = animateStrokes;
+el('btnGuide').onclick = () => { state.guide = !state.guide; saveState(); renderTraceHeader(); };
+el('btnUndo').onclick = () => {
+  if (userStrokes.length) {
+    userStrokes.pop();
+    if (matchedCount > userStrokes.length) matchedCount = userStrokes.length;
+    redrawCanvas();
+    renderTraceHeader();
+  }
+};
+el('btnClear').onclick = clearCanvas;
+el('btnMarkDone').onclick = () => {
+  const id = state.kanaId;
+  if (state.practiced[id]) delete state.practiced[id];
+  else state.practiced[id] = 1;
+  saveState();
+  renderTraceHeader();
+  renderTracePicker();
+};
+el('btnPrevKana').onclick = () => {
+  const list = groupItems(state.group);
+  const idx = list.findIndex(k => k.id === state.kanaId);
+  const next = list[(idx <= 0 ? list.length : idx) - 1];
+  selectKana(next.id);
+};
+el('btnNextKana').onclick = () => {
+  const list = groupItems(state.group);
+  const idx = list.findIndex(k => k.id === state.kanaId);
+  const next = list[(idx + 1) % list.length];
+  selectKana(next.id);
+};
+for (const [grp, btnId] of [['basic', 'grpBasic'], ['voiced', 'grpVoiced'], ['combo', 'grpCombo']]) {
+  el(btnId).onclick = () => {
+    state.group = grp;
+    const first = groupItems(grp)[0];
+    if (first) selectKana(first.id);
+  };
+}
+
+// === Chart View ===
+function renderChart() {
+  for (const [grp, btnId] of [['basic', 'chartGrpBasic'], ['voiced', 'chartGrpVoiced'], ['combo', 'chartGrpCombo']]) {
+    const on = state.chartGroup === grp;
+    el(btnId).classList.toggle('active', on);
+    el(btnId).setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  el('chartPracticed').textContent = `${practicedCount()}/${KANA_DATA.length}`;
+  el('chartAccuracy').textContent = totalAccuracyText();
+  el('chartBestStreak').textContent = String(state.bestStreak);
+
+  const grid = el('chartGrid');
+  grid.textContent = '';
+  const rows = KANA_ROWS[state.chartGroup] || KANA_ROWS.basic;
+  const cols = state.chartGroup === 'combo' ? 3 : 5;
+
+  for (const r of rows) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'chart-row' + (cols === 3 ? ' combo-row' : '');
+    const items = KANA_DATA.filter(k => k.group === state.chartGroup && k.row === r);
+    for (let c = 0; c < cols; c++) {
+      const item = items.find(k => k.col === c);
+      if (!item) {
+        const empty = document.createElement('div');
+        empty.className = 'chart-cell empty';
+        empty.setAttribute('aria-hidden', 'true');
+        rowEl.appendChild(empty);
+        continue;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chart-cell' + (state.practiced[item.id] ? ' done' : '');
+      const pair = document.createElement('span');
+      pair.className = 'pair';
+      const hc = document.createElement('span'); hc.className = 'h-char'; hc.textContent = item.h;
+      const kc = document.createElement('span'); kc.className = 'k-char'; kc.textContent = item.k;
+      pair.append(hc, kc);
+      const rm = document.createElement('span');
+      rm.className = 'r-lbl';
+      rm.textContent = item.r;
+      btn.append(pair, rm);
+      btn.setAttribute('aria-label', `${item.h} ${item.k} ${item.r}`);
+      btn.onclick = () => speakJapanese(item.h);
+      btn.ondblclick = () => {
+        selectKana(item.id);
+        setMode('trace');
+      };
+      rowEl.appendChild(btn);
+    }
+    grid.appendChild(rowEl);
+  }
+}
+
+for (const [grp, btnId] of [['basic', 'chartGrpBasic'], ['voiced', 'chartGrpVoiced'], ['combo', 'chartGrpCombo']]) {
+  el(btnId).onclick = () => {
+    state.chartGroup = grp;
+    saveState();
+    renderChart();
+  };
+}
+
+// === Quiz View ===
+function pickWeighted(items, n) {
+  const pool = items.slice();
+  const chosen = [];
+  while (chosen.length < n && pool.length) {
+    let totalW = 0;
+    const weights = pool.map(item => {
+      const st = state.stats[item.id];
+      const w = !st ? 2.2 : (1 + ((st.a - st.c + 0.5) / (st.a + 1)) * 3.0);
+      totalW += w;
+      return w;
+    });
+    let r = Math.random() * totalW;
+    let pick = pool.length - 1;
+    for (let i = 0; i < weights.length; i++) {
+      r -= weights[i];
+      if (r <= 0) { pick = i; break; }
+    }
+    chosen.push(pool.splice(pick, 1)[0]);
+  }
+  return chosen;
+}
+
+function startQuizRound(customItems = null) {
+  const source = customItems && customItems.length ? customItems : groupItems(quiz.scope);
+  quiz.pool = pickWeighted(source, Math.min(ROUND_SIZE, source.length));
+  quiz.idx = 0;
+  quiz.correct = 0;
+  quiz.streak = 0;
+  quiz.roundBest = 0;
+  quiz.missed = [];
+  quiz.answered = false;
+  quiz.inRound = true;
+  quiz.summary = false;
+  loadQuizQuestion(true);
+}
+
+function buildOptions(target) {
+  const sameGroup = groupItems(target.group).filter(k => k.id !== target.id && k.r !== target.r);
+  const shuffled = sameGroup.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const opts = [target, ...shuffled.slice(0, 3)];
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  return opts;
+}
+
+function loadQuizQuestion(autoPlay = false) {
+  const target = quiz.pool[quiz.idx];
+  if (!target) return finishQuizRound();
+  quiz.current = target;
+  quiz.currentScript = quiz.script === 'm' ? (Math.random() < 0.5 ? 'h' : 'k') : quiz.script;
+  quiz.currentOptions = buildOptions(target);
+  quiz.answered = false;
+  quiz.hintShown = false;
+  renderQuizState();
+  if (autoPlay && activeMode === 'quiz' && quiz.type === 'listen') {
+    speakJapanese(quiz.currentScript === 'h' ? target.h : target.k);
+  }
+}
+
+function renderQuizState() {
+  for (const [val, id] of [['listen', 'qTypeListen'], ['read', 'qTypeRead']]) {
+    const on = quiz.type === val;
+    el(id).classList.toggle('active', on);
+    el(id).setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  for (const [val, id] of [['h', 'qScriptH'], ['k', 'qScriptK'], ['m', 'qScriptM']]) {
+    const on = quiz.script === val;
+    el(id).classList.toggle('active', on);
+    el(id).setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  for (const [val, id] of [['basic', 'qScopeBasic'], ['voiced', 'qScopeVoiced'], ['combo', 'qScopeCombo'], ['all', 'qScopeAll']]) {
+    const on = quiz.scope === val;
+    el(id).classList.toggle('active', on);
+    el(id).setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  el('quizCard').hidden = quiz.summary;
+  el('quizSummary').hidden = !quiz.summary;
+
+  if (quiz.summary) {
+    const total = quiz.pool.length || 1;
+    el('sumScore').textContent = `${quiz.correct} / ${total}`;
+    el('sumAcc').textContent = `${Math.round((quiz.correct / total) * 100)}%`;
+    el('sumStreak').textContent = String(quiz.roundBest);
+    const hasMissed = quiz.missed.length > 0;
+    el('sumMissedWrap').hidden = !hasMissed;
+    el('btnQuizRetryMissed').hidden = !hasMissed;
+    const list = el('sumMissedList');
+    list.textContent = '';
+    for (const item of quiz.missed) {
+      const chip = document.createElement('span');
+      chip.className = 'missed-chip';
+      chip.textContent = `${item.h} / ${item.k} · ${item.r}`;
+      list.appendChild(chip);
+    }
+    return;
+  }
+
+  if (!quiz.current) return;
+  const target = quiz.current;
+  const isListen = quiz.type === 'listen';
+  const total = quiz.pool.length || 1;
+  el('quizCounter').textContent = `${quiz.idx + 1} / ${total}`;
+  el('quizStreakBadge').textContent = `${quiz.streak} ★`;
+  el('quizAccBadge').textContent = quiz.idx === 0 && !quiz.answered ? '—' : `${Math.round((quiz.correct / (quiz.idx + (quiz.answered ? 1 : 0))) * 100)}%`;
+  el('quizProgressBar').style.width = `${Math.round(((quiz.idx + (quiz.answered ? 1 : 0)) / total) * 100)}%`;
+
+  el('quizAudioPrompt').hidden = !isListen;
+  el('quizGlyphPrompt').hidden = isListen;
+  el('quizHintRow').hidden = !isListen;
+  if (!isListen) el('quizGlyphPrompt').textContent = quiz.currentScript === 'h' ? target.h : target.k;
+  el('quizHintText').hidden = !(quiz.hintShown || quiz.answered);
+  el('quizHintText').textContent = target.r;
+
+  const optsWrap = el('quizOptions');
+  optsWrap.textContent = '';
+  for (const [i, opt] of (quiz.currentOptions || []).entries()) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-opt' + (isListen ? '' : ' romaji-mode');
+    btn.textContent = isListen ? (quiz.currentScript === 'h' ? opt.h : opt.k) : opt.r;
+    if (quiz.answered) {
+      btn.disabled = true;
+      if (opt.id === target.id) btn.classList.add('correct');
+      else if (opt.id === quiz.selectedId) btn.classList.add('wrong');
+      const sub = document.createElement('span');
+      sub.className = 'sub';
+      sub.textContent = isListen ? opt.r : `${opt.h} / ${opt.k}`;
+      btn.appendChild(sub);
+    } else {
+      btn.onclick = () => answerQuiz(opt);
+    }
+    btn.setAttribute('aria-label', `${i + 1}: ${isListen ? (quiz.currentScript === 'h' ? opt.h : opt.k) : opt.r}`);
+    optsWrap.appendChild(btn);
+  }
+
+  const fb = el('quizFeedback');
+  fb.hidden = !quiz.answered;
+  fb.classList.remove('ok', 'bad');
+  if (quiz.answered) {
+    const ok = quiz.selectedId === target.id;
+    fb.classList.add(ok ? 'ok' : 'bad');
+    el('quizFeedbackText').textContent = ok
+      ? `${tr('correctMsg')} ${target.h} / ${target.k} · ${target.r}`
+      : `${tr('wrongMsg')} ${target.h} / ${target.k} · ${target.r}`;
+  }
+  updateAudioNotices();
+}
+
+function answerQuiz(opt) {
+  if (quiz.answered || !quiz.current) return;
+  const target = quiz.current;
+  quiz.answered = true;
+  quiz.selectedId = opt.id;
+  const ok = opt.id === target.id;
+
+  const st = state.stats[target.id] || { a: 0, c: 0 };
+  st.a++;
+  state.totalA++;
+  if (ok) {
+    st.c++;
+    state.totalC++;
+    quiz.correct++;
+    quiz.streak++;
+    if (quiz.streak > quiz.roundBest) quiz.roundBest = quiz.streak;
+    if (quiz.streak > state.bestStreak) state.bestStreak = quiz.streak;
+  } else {
+    quiz.streak = 0;
+    if (!quiz.missed.some(m => m.id === target.id)) quiz.missed.push(target);
+  }
+  state.stats[target.id] = st;
+  saveState();
+  renderQuizState();
+  if (quiz.type === 'read') speakJapanese(target.h);
+}
+
+function finishQuizRound() {
+  quiz.inRound = false;
+  quiz.summary = true;
+  renderQuizState();
+}
+
+function nextQuizQuestion() {
+  if (!quiz.answered) return;
+  quiz.idx++;
+  if (quiz.idx >= quiz.pool.length) finishQuizRound();
+  else loadQuizQuestion(true);
+}
+
+// Quiz bindings
+el('qTypeListen').onclick = () => { quiz.type = 'listen'; startQuizRound(); };
+el('qTypeRead').onclick = () => { quiz.type = 'read'; startQuizRound(); };
+el('qScriptH').onclick = () => { quiz.script = 'h'; startQuizRound(); };
+el('qScriptK').onclick = () => { quiz.script = 'k'; startQuizRound(); };
+el('qScriptM').onclick = () => { quiz.script = 'm'; startQuizRound(); };
+for (const [val, id] of [['basic', 'qScopeBasic'], ['voiced', 'qScopeVoiced'], ['combo', 'qScopeCombo'], ['all', 'qScopeAll']]) {
+  el(id).onclick = () => { quiz.scope = val; startQuizRound(); };
+}
+el('btnQuizPlay').onclick = () => {
+  if (quiz.current) speakJapanese(quiz.currentScript === 'h' ? quiz.current.h : quiz.current.k, 0.92);
+};
+el('btnQuizSlow').onclick = () => {
+  if (quiz.current) speakJapanese(quiz.currentScript === 'h' ? quiz.current.h : quiz.current.k, 0.62);
+};
+el('btnQuizHint').onclick = () => { quiz.hintShown = true; renderQuizState(); };
+el('btnQuizNext').onclick = nextQuizQuestion;
+el('btnQuizTrace').onclick = () => {
+  if (quiz.current) {
+    state.script = quiz.currentScript;
+    selectKana(quiz.current.id);
+    setMode('trace');
+  }
+};
+el('btnQuizNewRound').onclick = () => startQuizRound();
+el('btnQuizRetryMissed').onclick = () => {
+  const missed = quiz.missed.slice();
+  if (missed.length) startQuizRound(missed);
+};
+el('btnShareResult').onclick = async () => {
+  const total = quiz.pool.length || 1;
+  const pct = Math.round((quiz.correct / total) * 100);
+  const text = `${tr('appName')} — ${quiz.correct}/${total} (${pct}%) · ${tr('bestStreak')}: ${quiz.roundBest}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: tr('appName'), text }); return; } catch {}
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); showToast(tr('shareCopied')); return; } catch {}
+  }
+  showToast(text);
+};
+
+// Keyboard shortcuts for Quiz
+document.addEventListener('keydown', ev => {
+  if (ev.target && /^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)) return;
+  if (dialog.open || activeMode !== 'quiz' || quiz.summary) return;
+  if (!quiz.answered && ['1', '2', '3', '4'].includes(ev.key)) {
+    const opt = quiz.currentOptions && quiz.currentOptions[Number(ev.key) - 1];
+    if (opt) answerQuiz(opt);
+  } else if (ev.key.toLowerCase() === 'r' && quiz.current && quiz.type === 'listen') {
+    speakJapanese(quiz.currentScript === 'h' ? quiz.current.h : quiz.current.k);
+  } else if (ev.key === 'Enter' && quiz.answered) {
+    ev.preventDefault();
+    nextQuizQuestion();
+  }
+});
+
+// === Help dialog & JSON backup ===
+const dialog = document.querySelector('dialog');
+el('help').onclick = () => {
+  el('btnResetConfirm').hidden = true;
+  el('btnResetCancel').hidden = true;
+  el('btnResetProgress').hidden = false;
+  dialog.showModal();
+};
+
+el('btnExportJson').onclick = () => {
+  const payload = {
+    app: 'kana-drill',
+    schema: 1,
+    exportedAt: new Date().toISOString(),
+    data: state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = `kana-drill-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(tr('exported'));
+};
+
+el('btnImportJson').onclick = () => el('importJsonInput').click();
+el('importJsonInput').onchange = async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!parsed || typeof parsed !== 'object' || parsed.app !== 'kana-drill' || !parsed.data) {
+      throw Error('Invalid backup');
+    }
+    state = sanitizeState(parsed.data);
+    saveState();
+    applyTranslations();
+    showToast(tr('imported'));
+  } catch {
+    showToast(tr('importInvalid'));
+  }
+};
+
+el('btnResetProgress').onclick = () => {
+  el('btnResetProgress').hidden = true;
+  el('btnResetConfirm').hidden = false;
+  el('btnResetCancel').hidden = false;
+};
+el('btnResetCancel').onclick = () => {
+  el('btnResetConfirm').hidden = true;
+  el('btnResetCancel').hidden = true;
+  el('btnResetProgress').hidden = false;
+};
+el('btnResetConfirm').onclick = () => {
+  state = defaultState();
+  removeStorage(STORAGE_STATE);
+  el('btnResetConfirm').hidden = true;
+  el('btnResetCancel').hidden = true;
+  el('btnResetProgress').hidden = false;
+  clearCanvas();
+  renderTracePicker();
+  renderChart();
+  quiz.inRound = false;
+  quiz.summary = false;
+  if (activeMode === 'quiz') startQuizRound();
+  else renderQuizState();
+  showToast(tr('resetDone'));
+};
+
+// Initial boot
+applyTranslations();
+resizeCanvas();
+renderGuide();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'kana-drill-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
