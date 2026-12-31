@@ -1167,6 +1167,7 @@ footer {
 
     <p data-text="fixedVersion"></p>
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kana-drill&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
@@ -1196,7 +1197,7 @@ SOFTWARE.</pre></details>
   </dialog>
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1599,7 +1600,8 @@ const messages = {
     "shareCopied": "Result copied.",
     "canvasLabel": "Kana tracing pad",
     "exampleSpeakLabel": "Listen to example word",
-    "speakLabel": "Pronounce kana"
+    "speakLabel": "Pronounce kana",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1690,7 +1692,8 @@ const messages = {
     "shareCopied": "已複製成績。",
     "canvasLabel": "假名描紅練習區",
     "exampleSpeakLabel": "播放例詞發音",
-    "speakLabel": "播放假名發音"
+    "speakLabel": "播放假名發音",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1781,7 +1784,8 @@ const messages = {
     "shareCopied": "已复制成绩。",
     "canvasLabel": "假名描红练习区",
     "exampleSpeakLabel": "播放例词发音",
-    "speakLabel": "播放假名发音"
+    "speakLabel": "播放假名发音",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -1872,7 +1876,8 @@ const messages = {
     "shareCopied": "結果をコピーしました。",
     "canvasLabel": "かな練習キャンバス",
     "exampleSpeakLabel": "例文を発音",
-    "speakLabel": "かなを発音"
+    "speakLabel": "かなを発音",
+    "shareApp": "このアプリを共有"
   }
 };
 
@@ -1898,7 +1903,8 @@ const extraLocales = {
     "resetProgress": "기록 초기화", "confirmReset": "초기화 확인", "cancel": "취소", "shortcutsTitle": "팁과 단축키", "shortcutsHint": "터치·펜·마우스 지원. 퀴즈는 1–4, R 재생, Enter 다음 문제.",
     "strokeGood": "좋아요", "strokeDone": "획순 완료", "strokeTry": "빨간 점을 따라가세요", "freehand": "자유", "audioUnavailable": "일본어 음성이 없어 로마자를 표시합니다.",
     "correctMsg": "정답!", "wrongMsg": "정답:", "exported": "백업을 저장했습니다.", "imported": "기록을 가져왔습니다.", "importInvalid": "잘못된 백업 파일입니다.", "resetDone": "기록을 지웠습니다.", "shareCopied": "결과가 복사되었습니다.",
-    "canvasLabel": "가나 쓰기 칸", "exampleSpeakLabel": "예시 단어 듣기", "speakLabel": "가나 발음 듣기"
+    "canvasLabel": "가나 쓰기 칸", "exampleSpeakLabel": "예시 단어 듣기", "speakLabel": "가나 발음 듣기",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español", "appName": "Práctica Kana",
@@ -1920,7 +1926,8 @@ const extraLocales = {
     "resetProgress": "Reiniciar progreso", "confirmReset": "Confirmar", "cancel": "Cancelar", "shortcutsTitle": "Atajos", "shortcutsHint": "Trazar funciona con dedo, lápiz o ratón. Test: 1–4, R para repetir, Enter siguiente.",
     "strokeGood": "Bien", "strokeDone": "Trazos listos", "strokeTry": "Sigue el punto rojo", "freehand": "Libre", "audioUnavailable": "Sin voz japonesa disponible; se muestra romaji.",
     "correctMsg": "¡Correcto!", "wrongMsg": "Respuesta:", "exported": "Copia descargada.", "imported": "Progreso importado.", "importInvalid": "Archivo inválido.", "resetDone": "Progreso borrado.", "shareCopied": "Resultado copiado.",
-    "canvasLabel": "Lienzo kana", "exampleSpeakLabel": "Escuchar ejemplo", "speakLabel": "Pronunciar kana"
+    "canvasLabel": "Lienzo kana", "exampleSpeakLabel": "Escuchar ejemplo", "speakLabel": "Pronunciar kana",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português", "appName": "Treino Kana",
@@ -1942,7 +1949,8 @@ const extraLocales = {
     "resetProgress": "Zerar progresso", "confirmReset": "Confirmar", "cancel": "Cancelar", "shortcutsTitle": "Dicas e atalhos", "shortcutsHint": "Toque, caneta ou mouse. Quiz: 1–4, R repetir, Enter avançar.",
     "strokeGood": "Ótimo traço", "strokeDone": "Traços concluídos", "strokeTry": "Siga o ponto vermelho", "freehand": "Livre", "audioUnavailable": "Voz japonesa indisponível; exibindo romaji.",
     "correctMsg": "Correto!", "wrongMsg": "Resposta:", "exported": "Backup baixado.", "imported": "Progresso importado.", "importInvalid": "Arquivo inválido.", "resetDone": "Progresso limpo.", "shareCopied": "Resultado copiado.",
-    "canvasLabel": "Quadro de traço", "exampleSpeakLabel": "Ouvir exemplo", "speakLabel": "Pronunciar kana"
+    "canvasLabel": "Quadro de traço", "exampleSpeakLabel": "Ouvir exemplo", "speakLabel": "Pronunciar kana",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français", "appName": "Atelier Kana",
@@ -1964,7 +1972,8 @@ const extraLocales = {
     "resetProgress": "Réinitialiser", "confirmReset": "Confirmer", "cancel": "Annuler", "shortcutsTitle": "Raccourcis", "shortcutsHint": "Tactile, stylet ou souris. Quiz : 1–4, R rejouer, Entrée suivant.",
     "strokeGood": "Bien", "strokeDone": "Terminé", "strokeTry": "Suivez le point rouge", "freehand": "Libre", "audioUnavailable": "Voix japonaise indisponible ; romaji affiché.",
     "correctMsg": "Exact !", "wrongMsg": "Réponse :", "exported": "Sauvegarde téléchargée.", "imported": "Progrès importés.", "importInvalid": "Fichier invalide.", "resetDone": "Progrès effacés.", "shareCopied": "Résultat copié.",
-    "canvasLabel": "Zone de tracé", "exampleSpeakLabel": "Écouter l’exemple", "speakLabel": "Prononcer le kana"
+    "canvasLabel": "Zone de tracé", "exampleSpeakLabel": "Écouter l’exemple", "speakLabel": "Prononcer le kana",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch", "appName": "Kana-Training",
@@ -1986,7 +1995,8 @@ const extraLocales = {
     "resetProgress": "Zurücksetzen", "confirmReset": "Bestätigen", "cancel": "Abbrechen", "shortcutsTitle": "Tastenkürzel", "shortcutsHint": "Touch, Stift oder Maus. Quiz: 1–4, R wiederholen, Enter weiter.",
     "strokeGood": "Gut", "strokeDone": "Striche fertig", "strokeTry": "Rotem Punkt folgen", "freehand": "Frei", "audioUnavailable": "Keine japanische Stimme verfügbar; Romaji sichtbar.",
     "correctMsg": "Richtig!", "wrongMsg": "Antwort:", "exported": "Backup gespeichert.", "imported": "Fortschritt importiert.", "importInvalid": "Ungültige Datei.", "resetDone": "Fortschritt gelöscht.", "shareCopied": "Ergebnis kopiert.",
-    "canvasLabel": "Zeichenfeld", "exampleSpeakLabel": "Beispiel anhören", "speakLabel": "Kana aussprechen"
+    "canvasLabel": "Zeichenfeld", "exampleSpeakLabel": "Beispiel anhören", "speakLabel": "Kana aussprechen",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano", "appName": "Pratica Kana",
@@ -2008,7 +2018,8 @@ const extraLocales = {
     "resetProgress": "Azzera dati", "confirmReset": "Conferma", "cancel": "Annulla", "shortcutsTitle": "Scorciatoie", "shortcutsHint": "Touch, penna o mouse. Quiz: 1–4, R ripeti, Invio avanti.",
     "strokeGood": "Ottimo", "strokeDone": "Completato", "strokeTry": "Segui il punto rosso", "freehand": "Libero", "audioUnavailable": "Voce giapponese non disponibile; romaji mostrato.",
     "correctMsg": "Esatto!", "wrongMsg": "Risposta:", "exported": "Backup salvato.", "imported": "Dati importati.", "importInvalid": "File non valido.", "resetDone": "Dati azzerati.", "shareCopied": "Risultato copiato.",
-    "canvasLabel": "Area di tracciamento", "exampleSpeakLabel": "Ascolta esempio", "speakLabel": "Pronuncia kana"
+    "canvasLabel": "Area di tracciamento", "exampleSpeakLabel": "Ascolta esempio", "speakLabel": "Pronuncia kana",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский", "appName": "Тренажёр каны",
@@ -2030,7 +2041,8 @@ const extraLocales = {
     "resetProgress": "Сбросить", "confirmReset": "Подтвердить", "cancel": "Отмена", "shortcutsTitle": "Клавиши", "shortcutsHint": "Касание, перо или мышь. Тест: 1–4, R повтор, Enter далее.",
     "strokeGood": "Хорошо", "strokeDone": "Готово", "strokeTry": "От красной точки", "freehand": "Свободно", "audioUnavailable": "Японский голос недоступен; показан ромадзи.",
     "correctMsg": "Верно!", "wrongMsg": "Ответ:", "exported": "Копия сохранена.", "imported": "Импортировано.", "importInvalid": "Неверный файл.", "resetDone": "Сброшено.", "shareCopied": "Скопировано.",
-    "canvasLabel": "Поле для письма", "exampleSpeakLabel": "Произнести пример", "speakLabel": "Произнести кану"
+    "canvasLabel": "Поле для письма", "exampleSpeakLabel": "Произнести пример", "speakLabel": "Произнести кану",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe", "appName": "Kana Pratiği",
@@ -2052,7 +2064,8 @@ const extraLocales = {
     "resetProgress": "İlerlemeyi sil", "confirmReset": "Onayla", "cancel": "İptal", "shortcutsTitle": "Kısayollar", "shortcutsHint": "Dokunmatik, kalem veya fare. Test: 1–4, R tekrar, Enter ileri.",
     "strokeGood": "İyi", "strokeDone": "Tamamlandı", "strokeTry": "Kırmızı noktayı izle", "freehand": "Serbest", "audioUnavailable": "Japonca ses yok; romaji gösteriliyor.",
     "correctMsg": "Doğru!", "wrongMsg": "Yanıt:", "exported": "Yedek indirildi.", "imported": "İçe aktarıldı.", "importInvalid": "Geçersiz dosya.", "resetDone": "Temizlendi.", "shareCopied": "Kopyalandı.",
-    "canvasLabel": "Kana çizim alanı", "exampleSpeakLabel": "Örneği dinle", "speakLabel": "Kanayı oku"
+    "canvasLabel": "Kana çizim alanı", "exampleSpeakLabel": "Örneği dinle", "speakLabel": "Kanayı oku",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية", "appName": "تدريب الكانا",
@@ -2074,7 +2087,8 @@ const extraLocales = {
     "resetProgress": "إعادة التعيين", "confirmReset": "تأكيد", "cancel": "إلغاء", "shortcutsTitle": "اختصارات", "shortcutsHint": "اللمس والقلم والفأرة. الاختبار: 1–4، R للإعادة، Enter للتالي.",
     "strokeGood": "أحسنت", "strokeDone": "اكتملت الخطوات", "strokeTry": "ابدأ من النقطة الحمراء", "freehand": "حر", "audioUnavailable": "الصوت الياباني غير متوفر؛ تم عرض الروماجي.",
     "correctMsg": "صحيح!", "wrongMsg": "الإجابة:", "exported": "تم تنزيل النسخة.", "imported": "تم الاستيراد.", "importInvalid": "ملف غير صالح.", "resetDone": "تم المسح.", "shareCopied": "تم النسخ.",
-    "canvasLabel": "لوحة رسم الكانا", "exampleSpeakLabel": "سماع المثال", "speakLabel": "نطق الكانا"
+    "canvasLabel": "لوحة رسم الكانا", "exampleSpeakLabel": "سماع المثال", "speakLabel": "نطق الكانا",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी", "appName": "काना अभ्यास",
@@ -2096,7 +2110,8 @@ const extraLocales = {
     "resetProgress": "रीसेट करें", "confirmReset": "पुष्टि करें", "cancel": "रद्द करें", "shortcutsTitle": "शॉर्टकट", "shortcutsHint": "टच, पेन या माउस। क्विज़: 1–4, R दोहराएँ, Enter अगला।",
     "strokeGood": "बढ़िया", "strokeDone": "पूर्ण", "strokeTry": "लाल बिंदु से लिखें", "freehand": "मुक्त", "audioUnavailable": "जापानी आवाज़ नहीं मिली; रोमाजी दिख रहा है।",
     "correctMsg": "सही!", "wrongMsg": "उत्तर:", "exported": "बैकअप सहेजा गया।", "imported": "आयात पूरा।", "importInvalid": "अमान्य फ़ाइल।", "resetDone": "साफ़ किया गया।", "shareCopied": "कॉपी हुआ।",
-    "canvasLabel": "काना लेखन पैड", "exampleSpeakLabel": "उदाहरण सुनें", "speakLabel": "काना उच्चारण"
+    "canvasLabel": "काना लेखन पैड", "exampleSpeakLabel": "उदाहरण सुनें", "speakLabel": "काना उच्चारण",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা", "appName": "কানা অনুশীলন",
@@ -2118,7 +2133,8 @@ const extraLocales = {
     "resetProgress": "রিসেট", "confirmReset": "নিশ্চিত", "cancel": "বাতিল", "shortcutsTitle": "শর্টকাট", "shortcutsHint": "টাচ, পেন বা মাউস। কুইজ: 1–4, R শুনুন, Enter পরের।",
     "strokeGood": "ভালো", "strokeDone": "সম্পন্ন", "strokeTry": "লাল বিন্দু অনুসরণ করুন", "freehand": "মুক্ত", "audioUnavailable": "জাপানি কণ্ঠ নেই; রোমাজি দেখানো হচ্ছে।",
     "correctMsg": "সঠিক!", "wrongMsg": "উত্তর:", "exported": "ব্যাকআপ সংরক্ষিত।", "imported": "আমদানি সম্পন্ন।", "importInvalid": "ভুল ফাইল।", "resetDone": "মুছে ফেলা হয়েছে।", "shareCopied": "কপি হয়েছে।",
-    "canvasLabel": "কানা লেখার ক্ষেত্র", "exampleSpeakLabel": "উদাহরণ শুনুন", "speakLabel": "কানা উচ্চারণ"
+    "canvasLabel": "কানা লেখার ক্ষেত্র", "exampleSpeakLabel": "উদাহরণ শুনুন", "speakLabel": "কানা উচ্চারণ",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia", "appName": "Latihan Kana",
@@ -2140,7 +2156,8 @@ const extraLocales = {
     "resetProgress": "Reset data", "confirmReset": "Konfirmasi", "cancel": "Batal", "shortcutsTitle": "Pintasan", "shortcutsHint": "Sentuh, pena, atau tetikus. Kuis: 1–4, R ulang, Enter lanjut.",
     "strokeGood": "Bagus", "strokeDone": "Selesai", "strokeTry": "Ikuti titik merah", "freehand": "Bebas", "audioUnavailable": "Suara Jepang tidak tersedia; romaji ditampilkan.",
     "correctMsg": "Benar!", "wrongMsg": "Jawaban:", "exported": "Cadangan diunduh.", "imported": "Diimpor.", "importInvalid": "File tidak valid.", "resetDone": "Dibersihkan.", "shareCopied": "Disalin.",
-    "canvasLabel": "Bidang tulis kana", "exampleSpeakLabel": "Dengar contoh", "speakLabel": "Ucapkan kana"
+    "canvasLabel": "Bidang tulis kana", "exampleSpeakLabel": "Dengar contoh", "speakLabel": "Ucapkan kana",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt", "appName": "Luyện Kana",
@@ -2162,7 +2179,8 @@ const extraLocales = {
     "resetProgress": "Đặt lại", "confirmReset": "Xác nhận", "cancel": "Hủy", "shortcutsTitle": "Phím tắt", "shortcutsHint": "Cảm ứng, bút hoặc chuột. Trắc nghiệm: 1–4, R nghe lại, Enter tiếp.",
     "strokeGood": "Tốt lắm", "strokeDone": "Đủ nét", "strokeTry": "Theo chấm đỏ", "freehand": "Tự do", "audioUnavailable": "Không có giọng Nhật; đang hiện romaji.",
     "correctMsg": "Chính xác!", "wrongMsg": "Đáp án:", "exported": "Đã tải bản sao lưu.", "imported": "Đã nhập.", "importInvalid": "Tệp không hợp lệ.", "resetDone": "Đã xóa.", "shareCopied": "Đã sao chép.",
-    "canvasLabel": "Ô tập viết kana", "exampleSpeakLabel": "Nghe ví dụ", "speakLabel": "Đọc kana"
+    "canvasLabel": "Ô tập viết kana", "exampleSpeakLabel": "Nghe ví dụ", "speakLabel": "Đọc kana",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย", "appName": "ฝึกเขียนคานะ",
@@ -2184,7 +2202,8 @@ const extraLocales = {
     "resetProgress": "รีเซ็ต", "confirmReset": "ยืนยัน", "cancel": "ยกเลิก", "shortcutsTitle": "ทางลัด", "shortcutsHint": "สัมผัส ปากกา หรือเมาส์ แบบทดสอบ: 1–4, R ฟังซ้ำ, Enter ถัดไป",
     "strokeGood": "ดีมาก", "strokeDone": "ครบขีด", "strokeTry": "เริ่มที่จุดแดง", "freehand": "อิสระ", "audioUnavailable": "ไม่มีเสียงญี่ปุ่น แสดงโรมาจิแทน",
     "correctMsg": "ถูกต้อง!", "wrongMsg": "คำตอบ:", "exported": "ดาวน์โหลดแล้ว", "imported": "นำเข้าแล้ว", "importInvalid": "ไฟล์ไม่ถูกต้อง", "resetDone": "ล้างแล้ว", "shareCopied": "คัดลอกแล้ว",
-    "canvasLabel": "พื้นที่คัดคานะ", "exampleSpeakLabel": "ฟังตัวอย่าง", "speakLabel": "ออกเสียงคานะ"
+    "canvasLabel": "พื้นที่คัดคานะ", "exampleSpeakLabel": "ฟังตัวอย่าง", "speakLabel": "ออกเสียงคานะ",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 Object.assign(messages, extraLocales);
@@ -3295,6 +3314,20 @@ el('btnResetConfirm').onclick = () => {
 applyTranslations();
 resizeCanvas();
 renderGuide();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
 </script>
 </body>
 </html>
